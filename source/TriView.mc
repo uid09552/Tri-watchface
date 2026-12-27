@@ -46,6 +46,8 @@ class TriView extends WatchUi.WatchFace {
 
     private var _asleep as Boolean = false;
 
+    var caloriesX as Number = 140; // where a touch means calories, not weather
+
     function initialize() {
         WatchFace.initialize();
         _time = WatchUi.loadResource(Rez.Fonts.Time) as WatchUi.FontResource;
@@ -180,7 +182,25 @@ class TriView extends WatchUi.WatchFace {
         dc.fillPolygon([[146, 23], [151, 32], [156, 23]]);
         put(dc, 93, 33, _text, _bright, _sky[0], LEFT);
         put(dc, 159, 33, _text, _bright, _sky[1], LEFT);
-        put(dc, 140, 57, _text, _bright, _sky[2], CENTER);
+        drawWeather(dc);
+    }
+
+    // Temperature (and weather) followed by active calories, centred together.
+    private function drawWeather(dc as Dc) as Void {
+        var active = TriData.activeCalories();
+        var calories = active == null ? "--" : active.toString();
+        var weather = _sky[2];
+        var weatherWidth = dc.getTextWidthInPixels(weather, _text);
+        var gap = weather.equals("") ? 0 : 12;
+        var x = 140 - (weatherWidth + gap + 14 + dc.getTextWidthInPixels(calories, _text)) / 2;
+        put(dc, x, 57, _text, _bright, weather, LEFT);
+        x += weatherWidth + gap;
+        caloriesX = x - gap / 2;
+
+        // Flame icon
+        dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[x + 5, 44], [x + 8, 49], [x + 10, 53], [x + 9, 56], [x + 7, 58], [x + 3, 58], [x + 1, 56], [x, 53], [x + 2, 48], [x + 4, 51]]);
+        put(dc, x + 14, 57, _text, _bright, calories, LEFT);
     }
 
     private function drawTime(dc as Dc) as Void {

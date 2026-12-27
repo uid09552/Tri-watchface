@@ -85,6 +85,24 @@ module TriData {
         return null;
     }
 
+    // Today's calories from daily movement and activities. Garmin only gives the
+    // total, so subtract the resting burn since midnight (Mifflin-St Jeor).
+    function activeCalories() as Number? {
+        var total = ActivityMonitor.getInfo().calories;
+        var profile = UserProfile.getProfile();
+        var grams = profile.weight;
+        var height = profile.height;
+        var born = profile.birthYear;
+        if (total == null || grams == null || height == null || born == null) {
+            return null;
+        }
+        var age = (Gregorian.info(Time.now(), Time.FORMAT_SHORT).year as Number) - born;
+        var daily = grams / 100.0 + 6.25 * height - 5 * age + (profile.gender == UserProfile.GENDER_MALE ? 5 : -161);
+        var clockTime = System.getClockTime();
+        var active = total - (daily * (clockTime.hour * 60 + clockTime.min) / 1440).toNumber();
+        return active > 0 ? active : 0;
+    }
+
     function clock(moment as Time.Moment?) as String {
         if (moment == null) {
             return "--:--";
@@ -124,7 +142,7 @@ module TriData {
         return null;
     }
 
-    // [sunrise, sunset, "9°C // CLOUDY"]
+    // [sunrise, sunset, "9°C // CLOUDY"]; partly cloudy shows only "9°C"
     function sky() as Array<String> {
         var now = Weather.getCurrentConditions();
         var rise = null;
@@ -145,14 +163,15 @@ module TriData {
                 degrees = degrees * 1.8 + 32;
                 unit = "F";
             }
-            text = Math.round(degrees.toFloat()).format("%.0f") + "°" + unit + " // " + text;
+            var shown = Math.round(degrees.toFloat()).format("%.0f") + "°" + unit;
+            text = text.equals("") ? shown : shown + " // " + text;
         }
         return [clock(rise), clock(set), text] as Array<String>;
     }
 
     function condition(code as Number?) as String {
         if (code == null) {
-            return "--";
+            return "";
         }
         switch (code) {
             case Weather.CONDITION_CLEAR:
@@ -162,7 +181,7 @@ module TriData {
             case Weather.CONDITION_PARTLY_CLOUDY:
             case Weather.CONDITION_PARTLY_CLEAR:
             case Weather.CONDITION_THIN_CLOUDS:
-                return "PT.CLOUD";
+                return ""; // left out to make room for calories
             case Weather.CONDITION_CLOUDY:
             case Weather.CONDITION_MOSTLY_CLOUDY:
                 return "CLOUDY";
@@ -206,6 +225,6 @@ module TriData {
             case Weather.CONDITION_HAIL:
                 return "HAIL";
         }
-        return "--";
+        return "";
     }
 }

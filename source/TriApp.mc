@@ -12,7 +12,7 @@ class TriApp extends Application.AppBase {
     function getInitialView() as [Views] or [Views, InputDelegates] {
         var view = new TriView();
         _view = view;
-        return [view, new TriDelegate()];
+        return [view, new TriDelegate(view)];
     }
 
     // Changed in the Connect IQ phone app.

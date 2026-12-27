@@ -2,7 +2,7 @@
 """Approximate the watch face at 280 x 280, without the Garmin simulator.
 
 Reads the drawing calls in source/TriView.mc and the real bitmap fonts, and
-fills in sample values. usage: preview.py out.png [theme 0-2] [scale] [idle]
+fills in sample values. usage: preview.py out.png [theme 0-2] [scale] [idle|partly|widest]
 """
 import math
 import pathlib
@@ -54,7 +54,7 @@ def put(x, y, font, colour, text, align):
 
 # Sample value for each text expression, in source order within its function.
 SAMPLES = {
-    "drawTop": ["07:13", "21:37", "9°C // PT.CLOUD"],
+    "drawTop": ["07:13", "21:37"],
     "drawTime": ["2", "0", ":", "4", "8", "WED 30 DEC // D364"],
     "drawSeconds": ["3", "6"],
     "drawStats": ["100%", "24812", "128"],
@@ -113,6 +113,19 @@ def run(name, env=None, samples=None):
     assert not samples, (name, samples)
 
 
+def weather(text, calories):
+    chars = FONTS["_text"][1]
+    width = lambda t: sum(chars[ord(c)]["xadvance"] for c in t)
+    gap = 12 if text else 0
+    x = 140 - (width(text) + gap + 14 + width(calories)) // 2
+    put(x, 57, "_text", "_bright", text, "LEFT")
+    x += width(text) + gap
+    flame = re.search(r"fillPolygon\((\[\[x .*?)\);", SRC)[1]
+    d.polygon([tuple(p) for p in eval(flame, {}, {"x": x})], fill=rgb(COL["_dim"]))
+    put(x + 14, 57, "_text", "_bright", calories, "LEFT")
+
+
+weather("-12\u00b0C // SHOWERS" if "widest" in sys.argv else "9\u00b0C" if "partly" in sys.argv else "9\u00b0C // CLOUDY", "4850" if "widest" in sys.argv else "640")
 for part in ("drawFrame", "drawTop", "drawTime", "drawSeconds", "drawStats", "drawHeart"):
     if part not in ("drawSeconds", "drawHeart") or "idle" not in sys.argv:
         run(part, {"charge": 100})

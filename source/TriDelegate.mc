@@ -4,8 +4,11 @@ import Toybox.WatchUi;
 
 // Touch and hold on an element opens its app. Watch faces get no single taps.
 class TriDelegate extends WatchUi.WatchFaceDelegate {
-    function initialize() {
+    private var _view as TriView;
+
+    function initialize(view as TriView) {
         WatchFaceDelegate.initialize();
+        _view = view;
     }
 
     function onPress(clickEvent as ClickEvent) as Boolean {
@@ -29,7 +32,7 @@ class TriDelegate extends WatchUi.WatchFaceDelegate {
             return x < 140 ? Complications.COMPLICATION_TYPE_SUNRISE : Complications.COMPLICATION_TYPE_SUNSET;
         }
         if (y < 68) {
-            return Complications.COMPLICATION_TYPE_CURRENT_WEATHER;
+            return x < _view.caloriesX ? Complications.COMPLICATION_TYPE_CURRENT_WEATHER : Complications.COMPLICATION_TYPE_CALORIES;
         }
         if (y < 146) {
             return null; // the time

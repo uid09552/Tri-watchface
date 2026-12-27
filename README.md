@@ -2,7 +2,7 @@
 
 Connect IQ watch face for the Garmin Enduro 3 (280 x 280 MIP, 64 colours).
 
-Shows sunrise and sunset, weather, 24-hour time with seconds, date and day of
+Shows sunrise and sunset, weather, active calories (estimated), 24-hour time with seconds, date and day of
 year, battery %, steps, floors climbed, this week's run, bike and swim distance
 against your goals, and heart rate in red.
 Seconds and heart rate are hidden while the watch is idle, to save battery.
@@ -11,7 +11,7 @@ Settings, on the watch or in the Connect IQ phone app: colour (amber, Matrix
 green or retro LCD grey), weekly goals, kilometres or miles. The week starts on Monday. Sideloaded builds only have the settings on the watch.
 
 Touch and hold an element to open its app (heart rate, weather, sunrise, sunset,
-date, battery, steps, floors, weekly run and bike).
+date, calories, battery, steps, floors, weekly run and bike).
 
 ## Build
 
