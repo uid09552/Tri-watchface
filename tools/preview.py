@@ -2,7 +2,7 @@
 """Approximate the watch face at 280 x 280, without the Garmin simulator.
 
 Reads the drawing calls in source/TriView.mc and the real bitmap fonts, and
-fills in sample values. usage: preview.py out.png [theme 0-2] [scale] [idle|partly|widest|short]
+fills in sample values. usage: preview.py out.png [theme 0-3] [scale] [idle|partly|widest|short]
 """
 import math
 import pathlib
@@ -37,7 +37,7 @@ def load(name):
 
 
 FONTS = {"_" + n: load(n) for n in ("time", "seconds", "text", "small", "heart")}
-if theme == 2:
+if theme >= 2:
     FONTS["_time"], FONTS["_seconds"] = load("lcdtime"), load("lcdseconds")
 
 
@@ -117,7 +117,7 @@ def weather(text, calories):
     put(x + 14, 57, "_text", "_bright", calories, "LEFT")
 
 
-weather("-12\u00b0C // PT.CLOUD" if "widest" in sys.argv else "9\u00b0C // PT.CLOUD" if "partly" in sys.argv else "9\u00b0C // CLOUDY", "4850" if "widest" in sys.argv else "640")
+weather("-12\u00b0C // PT.CLOUD" if "widest" in sys.argv else "9\u00b0C // PT.CLOUD" if "partly" in sys.argv else "9\u00b0C // CLOUDY", "4850" if "widest" in sys.argv else "2450")
 def stats(battery, charge, steps, floors):
     chars = FONTS["_text"][1]
     width = lambda t: sum(chars[ord(c)]["xadvance"] for c in t)

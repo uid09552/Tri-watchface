@@ -4,4 +4,5 @@
     <property id="GoalRun" type="number">40</property>
     <property id="GoalBike" type="number">150</property>
     <property id="GoalSwim" type="number">6</property>
+    <property id="Calories" type="number">0</property>
 </properties>

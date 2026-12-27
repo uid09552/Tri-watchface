@@ -9,12 +9,12 @@ import Toybox.WatchUi;
 // Fixed layout for a 280 x 280 round MIP display. All y values are baselines.
 class TriView extends WatchUi.WatchFace {
     // Bright and dim shade per theme, from the 64-colour MIP palette.
-    private const BRIGHT = [0xFFAA00, 0x00FF00, 0x000000] as Array<Number>;
-    private const DIM = [0xFF5500, 0x00AA00, 0x555555] as Array<Number>;
-    private const BACK = [0x000000, 0x000000, 0xAAAAAA] as Array<Number>;
-    private const MUTED = [0xAAAAAA, 0xAAAAAA, 0x555555] as Array<Number>;
-    private const RED = [0xFF0000, 0xFF0000, 0xAA0000] as Array<Number>;
-    private const LCD = 2; // the theme with segment digits
+    private const BRIGHT = [0xFFAA00, 0x00FF00, 0x000000, 0xFFFFFF] as Array<Number>;
+    private const DIM = [0xFF5500, 0x00AA00, 0x555555, 0xAAAAAA] as Array<Number>;
+    private const BACK = [0x000000, 0x000000, 0xAAAAAA, 0x000000] as Array<Number>;
+    private const MUTED = [0xAAAAAA, 0xAAAAAA, 0x555555, 0xAAAAAA] as Array<Number>;
+    private const RED = [0xFF0000, 0xFF0000, 0xAA0000, 0xFF0000] as Array<Number>;
+    private const LCD = 2; // this theme and later ones use segment digits
     private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
     private const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as Array<String>;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT;
@@ -33,6 +33,7 @@ class TriView extends WatchUi.WatchFace {
     private var _muted as Number = 0xAAAAAA;
     private var _red as Number = 0xFF0000;
     private var _miles as Boolean = false;
+    private var _activeOnly as Boolean = false; // else total calories
     private var _goals as Array<Number> = [0, 0, 0] as Array<Number>;
 
     private var _week as Array<Numeric?> = [null, null, null] as Array<Numeric?>;
@@ -79,11 +80,13 @@ class TriView extends WatchUi.WatchFace {
         _back = BACK[theme];
         _muted = MUTED[theme];
         _red = RED[theme];
-        var lcd = theme == LCD;
+        var lcd = theme >= LCD;
         _time = WatchUi.loadResource(lcd ? Rez.Fonts.LcdTime : Rez.Fonts.Time) as WatchUi.FontResource;
         _seconds = WatchUi.loadResource(lcd ? Rez.Fonts.LcdSeconds : Rez.Fonts.Seconds) as WatchUi.FontResource;
         _frameMinute = -1;
         _miles = numberSetting("Units", 0) == 1;
+        _activeOnly = numberSetting("Calories", 0) == 1;
+        _statsAt = 0;
         _goals = [numberSetting("GoalRun", 40), numberSetting("GoalBike", 150), numberSetting("GoalSwim", 6)] as Array<Number>;
     }
 
@@ -159,12 +162,12 @@ class TriView extends WatchUi.WatchFace {
         var info = ActivityMonitor.getInfo();
         var stepCount = info.steps;
         var floorCount = info.floorsClimbed;
-        var active = TriData.activeCalories();
+        var burned = _activeOnly ? TriData.activeCalories() : info.calories;
         var charge = System.getSystemStats().battery;
         var battery = charge.format("%.0f") + "%";
         var steps = stepCount == null ? "--" : stepCount.toString();
         var floors = floorCount == null ? "--" : floorCount.toString();
-        var calories = active == null ? "--" : active.toString();
+        var calories = burned == null ? "--" : burned.toString();
         if (!battery.equals(_battery) || !steps.equals(_steps) || !floors.equals(_floors) || !calories.equals(_calories)) {
             _charge = charge.toNumber();
             _battery = battery;
@@ -228,7 +231,7 @@ class TriView extends WatchUi.WatchFace {
         drawWeather(dc);
     }
 
-    // Temperature (and weather) followed by active calories, centred together.
+    // Temperature (and weather) followed by calories burned, centred together.
     private function drawWeather(dc as Dc) as Void {
         var calories = _calories;
         var weather = _sky[2];

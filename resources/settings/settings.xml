@@ -4,6 +4,7 @@
             <listEntry value="0">@Strings.Amber</listEntry>
             <listEntry value="1">@Strings.Matrix</listEntry>
             <listEntry value="2">@Strings.RetroLcd</listEntry>
+            <listEntry value="3">@Strings.DarkLcd</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.GoalRun" title="@Strings.GoalRun">
@@ -19,6 +20,12 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.Km</listEntry>
             <listEntry value="1">@Strings.Mi</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Calories" title="@Strings.Calories">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Total</listEntry>
+            <listEntry value="1">@Strings.Active</listEntry>
         </settingConfig>
     </setting>
 </settings>

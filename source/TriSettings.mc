@@ -2,7 +2,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// On-watch settings: colour, weekly goals and distance unit.
+// On-watch settings: colour, weekly goals, distance unit and calories.
 class SettingsMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({:title => Rez.Strings.AppName});
@@ -11,13 +11,14 @@ class SettingsMenu extends WatchUi.Menu2 {
         addItem(new MenuItem(Rez.Strings.GoalBike, null, "GoalBike", null));
         addItem(new MenuItem(Rez.Strings.GoalSwim, null, "GoalSwim", null));
         addItem(new MenuItem(Rez.Strings.Units, null, "Units", null));
+        addItem(new MenuItem(Rez.Strings.Calories, null, "Calories", null));
         refresh();
     }
 
     // Show the current value under each entry.
     function refresh() as Void {
         var unit = numberSetting("Units", 0) == 1 ? " mi" : " km";
-        var keys = ["Colour", "GoalRun", "GoalBike", "GoalSwim", "Units"];
+        var keys = ["Colour", "GoalRun", "GoalBike", "GoalSwim", "Units", "Calories"];
         for (var i = 0; i < keys.size(); i++) {
             var item = getItem(i);
             if (item != null) {
@@ -35,10 +36,13 @@ class SettingsMenu extends WatchUi.Menu2 {
 
 function choiceNames(key as String) as Array<ResourceId>? {
     if (key.equals("Colour")) {
-        return [Rez.Strings.Amber, Rez.Strings.Matrix, Rez.Strings.RetroLcd] as Array<ResourceId>;
+        return [Rez.Strings.Amber, Rez.Strings.Matrix, Rez.Strings.RetroLcd, Rez.Strings.DarkLcd] as Array<ResourceId>;
     }
     if (key.equals("Units")) {
         return [Rez.Strings.Km, Rez.Strings.Mi] as Array<ResourceId>;
+    }
+    if (key.equals("Calories")) {
+        return [Rez.Strings.Total, Rez.Strings.Active] as Array<ResourceId>;
     }
     return null;
 }

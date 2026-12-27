@@ -4,6 +4,10 @@
     <string id="Amber">Amber</string>
     <string id="Matrix">Matrix green</string>
     <string id="RetroLcd">Retro LCD grey</string>
+    <string id="DarkLcd">Dark LCD</string>
+    <string id="Calories">Calories</string>
+    <string id="Total">Total</string>
+    <string id="Active">Active (estimate)</string>
     <string id="Units">Distance unit</string>
     <string id="Km">Kilometres</string>
     <string id="Mi">Miles</string>
