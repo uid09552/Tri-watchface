@@ -32,7 +32,7 @@ class TriDelegate extends WatchUi.WatchFaceDelegate {
             return x < 140 ? Complications.COMPLICATION_TYPE_SUNRISE : Complications.COMPLICATION_TYPE_SUNSET;
         }
         if (y < 68) {
-            return x < _view.caloriesX ? Complications.COMPLICATION_TYPE_CURRENT_WEATHER : Complications.COMPLICATION_TYPE_CALORIES;
+            return Complications.COMPLICATION_TYPE_CURRENT_WEATHER;
         }
         if (y < 146) {
             return null; // the time
@@ -44,7 +44,10 @@ class TriDelegate extends WatchUi.WatchFaceDelegate {
             if (x < _view.stepsX) {
                 return Complications.COMPLICATION_TYPE_BATTERY;
             }
-            return x < _view.floorsX ? Complications.COMPLICATION_TYPE_STEPS : Complications.COMPLICATION_TYPE_FLOORS_CLIMBED;
+            if (x < _view.floorsX) {
+                return Complications.COMPLICATION_TYPE_STEPS;
+            }
+            return x < _view.caloriesX ? Complications.COMPLICATION_TYPE_FLOORS_CLIMBED : Complications.COMPLICATION_TYPE_CALORIES;
         }
         if (y < 208) {
             return Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE;

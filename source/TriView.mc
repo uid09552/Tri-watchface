@@ -56,9 +56,10 @@ class TriView extends WatchUi.WatchFace {
     private var _statsAt as Number = 0;
     private var _statsDay as Number = 0;
 
-    var caloriesX as Number = 140; // where a touch means calories, not weather
-    var stepsX as Number = 100; // same for steps and floors in the row below
-    var floorsX as Number = 170;
+    // Left edges of the touch areas in the stats row
+    var stepsX as Number = 75;
+    var floorsX as Number = 140;
+    var caloriesX as Number = 200;
 
     function initialize() {
         WatchFace.initialize();
@@ -228,24 +229,7 @@ class TriView extends WatchUi.WatchFace {
         dc.fillPolygon([[146, 23], [151, 32], [156, 23]]);
         put(dc, 93, 33, _text, _bright, _sky[0], LEFT);
         put(dc, 159, 33, _text, _bright, _sky[1], LEFT);
-        drawWeather(dc);
-    }
-
-    // Temperature (and weather) followed by calories burned, centred together.
-    private function drawWeather(dc as Dc) as Void {
-        var calories = _calories;
-        var weather = _sky[2];
-        var weatherWidth = dc.getTextWidthInPixels(weather, _text);
-        var gap = weather.equals("") ? 0 : 12;
-        var x = 140 - (weatherWidth + gap + 14 + dc.getTextWidthInPixels(calories, _text)) / 2;
-        put(dc, x, 57, _text, _bright, weather, LEFT);
-        x += weatherWidth + gap;
-        caloriesX = x - gap / 2;
-
-        // Flame icon
-        dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([[x + 5, 44], [x + 8, 49], [x + 10, 53], [x + 9, 56], [x + 7, 58], [x + 3, 58], [x + 1, 56], [x, 53], [x + 2, 48], [x + 4, 51]]);
-        put(dc, x + 14, 57, _text, _bright, calories, LEFT);
+        put(dc, 140, 57, _text, _bright, _sky[2], CENTER);
     }
 
     private function drawTime(dc as Dc) as Void {
@@ -274,19 +258,21 @@ class TriView extends WatchUi.WatchFace {
         put(dc, 256, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
     }
 
-    // Battery, steps, floors climbed, centred as one row whatever the numbers.
+    // Battery, steps, floors climbed, calories: centred as one row whatever the numbers.
     private function drawStats(dc as Dc) as Void {
         var battery = _battery;
         var steps = _steps;
         var floors = _floors;
 
-        // Each part is its icon's width plus its number; 16 px between parts.
+        // Each part is its icon's width plus its number; 12 px between parts.
         var batteryWidth = 19 + dc.getTextWidthInPixels(battery, _text);
         var stepsWidth = 16 + dc.getTextWidthInPixels(steps, _text);
         var floorsWidth = 21 + dc.getTextWidthInPixels(floors, _text);
-        var x = 140 - (batteryWidth + stepsWidth + floorsWidth + 32) / 2;
-        stepsX = x + batteryWidth + 8;
-        floorsX = stepsX + stepsWidth + 16;
+        var caloriesWidth = 14 + dc.getTextWidthInPixels(_calories, _text);
+        var x = 140 - (batteryWidth + stepsWidth + floorsWidth + caloriesWidth + 36) / 2;
+        stepsX = x + batteryWidth + 6;
+        floorsX = stepsX + stepsWidth + 12;
+        caloriesX = floorsX + floorsWidth + 12;
 
         // Battery icon, filled to the charge level
         put(dc, x + 19, 183, _text, _bright, battery, LEFT);
@@ -296,7 +282,7 @@ class TriView extends WatchUi.WatchFace {
         dc.fillRectangle(x + 2, 174, _charge / 10, 6);
 
         // Footprints
-        x += batteryWidth + 16;
+        x += batteryWidth + 12;
         dc.fillEllipse(x + 2, 174, 2, 4);
         dc.fillCircle(x + 2, 181, 1);
         dc.fillEllipse(x + 9, 171, 2, 4);
@@ -304,7 +290,7 @@ class TriView extends WatchUi.WatchFace {
         put(dc, x + 16, 183, _text, _bright, steps, LEFT);
 
         // Stairs
-        x += stepsWidth + 16;
+        x += stepsWidth + 12;
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < 4; i++) {
             dc.fillRectangle(x + i * 4, 181 - i * 4, 5, 2);
@@ -313,6 +299,12 @@ class TriView extends WatchUi.WatchFace {
             }
         }
         put(dc, x + 21, 183, _text, _bright, floors, LEFT);
+
+        // Flame and calories
+        x += floorsWidth + 12;
+        dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[x + 5, 170], [x + 8, 175], [x + 10, 179], [x + 9, 182], [x + 7, 184], [x + 3, 184], [x + 1, 182], [x, 179], [x + 2, 174], [x + 4, 177]]);
+        put(dc, x + 14, 183, _text, _bright, _calories, LEFT);
     }
 
     private function drawSport(dc as Dc, i as Number) as Void {

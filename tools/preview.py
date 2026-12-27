@@ -54,7 +54,7 @@ def put(x, y, font, colour, text, align):
 
 # Sample value for each text expression, in source order within its function.
 SAMPLES = {
-    "drawTop": ["07:13", "21:37"],
+    "drawTop": ["07:13", "21:37", "-12\u00b0C // PT.CLOUD" if "widest" in sys.argv else "9\u00b0C // PT.CLOUD"],
     "drawTime": ["2", "0", ":", "4", "8", "WED 30 DEC // D364"],
     "drawSeconds": ["3", "6"],
     "drawHeart": ["162"],
@@ -105,46 +105,38 @@ def run(name, env=None, samples=None):
     assert not samples, (name, samples)
 
 
-def weather(text, calories):
-    chars = FONTS["_text"][1]
-    width = lambda t: sum(chars[ord(c)]["xadvance"] for c in t)
-    gap = 12 if text else 0
-    x = 140 - (width(text) + gap + 14 + width(calories)) // 2
-    put(x, 57, "_text", "_bright", text, "LEFT")
-    x += width(text) + gap
-    flame = re.search(r"fillPolygon\((\[\[x .*?)\);", SRC)[1]
-    d.polygon([tuple(p) for p in eval(flame, {}, {"x": x})], fill=rgb(COL["_red"]))
-    put(x + 14, 57, "_text", "_bright", calories, "LEFT")
-
-
-weather("-12\u00b0C // PT.CLOUD" if "widest" in sys.argv else "9\u00b0C // PT.CLOUD" if "partly" in sys.argv else "9\u00b0C // CLOUDY", "4850" if "widest" in sys.argv else "2450")
-def stats(battery, charge, steps, floors):
+def stats(battery, charge, steps, floors, calories):
     chars = FONTS["_text"][1]
     width = lambda t: sum(chars[ord(c)]["xadvance"] for c in t)
     dim, box = rgb(COL["_dim"]), lambda x, y, w, h: d.rectangle((x, y, x + w - 1, y + h - 1), fill=rgb(COL["_dim"]))
     bw, sw, fw = 19 + width(battery), 16 + width(steps), 21 + width(floors)
-    x = 140 - (bw + sw + fw + 32) // 2
+    cw = 14 + width(calories)
+    x = 140 - (bw + sw + fw + cw + 36) // 2
     put(x + 19, 183, "_text", "_bright", battery, "LEFT")
     d.rectangle((x, 172, x + 13, 181), outline=dim)
     box(x + 14, 175, 2, 4)
     box(x + 2, 174, charge // 10, 6)
-    x += bw + 16
+    x += bw + 12
     for cx, cy in ((x + 2, 174), (x + 9, 171)):
         d.ellipse((cx - 2, cy - 4, cx + 2, cy + 4), fill=dim)
         d.ellipse((cx - 1, cy + 6, cx + 1, cy + 8), fill=dim)
     put(x + 16, 183, "_text", "_bright", steps, "LEFT")
-    x += sw + 16
+    x += sw + 12
     for i in range(4):
         box(x + i * 4, 181 - i * 4, 5, 2)
         if i:
             box(x + i * 4, 181 - i * 4, 2, 6)
     put(x + 21, 183, "_text", "_bright", floors, "LEFT")
+    x += fw + 12
+    flame = re.search(r"fillPolygon\((\[\[x .*?)\);", SRC)[1]
+    d.polygon([tuple(p) for p in eval(flame, {}, {"x": x})], fill=rgb(COL["_red"]))
+    put(x + 14, 183, "_text", "_bright", calories, "LEFT")
 
 
 if "short" in sys.argv:
-    stats("82%", 82, "412", "2")
+    stats("82%", 82, "412", "2", "640")
 else:
-    stats("100%", 100, "24812", "128")
+    stats("100%", 100, "24812", "128", "4850")
 for part in ("drawFrame", "drawTop", "drawTime", "drawSeconds", "drawHeart"):
     if part not in ("drawSeconds", "drawHeart") or "idle" not in sys.argv:
         run(part)
