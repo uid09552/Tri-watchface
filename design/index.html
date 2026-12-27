@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tri watch face design</title>
+<meta name="claude:search" content="Interactive mock-up of a triathlon watch face for a round Garmin display. Change the accent colour, distance unit and weekly run, bike and swim goals and see the face update, with a live 24-hour clock and seconds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&family=Roboto+Condensed:wght@400;500;700&display=block">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9d7d2,#3a3936);--ink:light-dark(#1b1a18,#f4f2ee);--field:light-dark(#fff,#262523);--line:light-dark(#77736b,#96928a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Roboto Condensed",Arial Narrow,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:24px 16px 40px;display:grid;gap:20px 48px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
+h1{font-size:34px;line-height:1.05;margin:0 0 20px}
+#face{width:100%;display:block;border-radius:50%;border:clamp(12px,3vw,24px) solid #4a4641;background:#000;outline:2px solid #24221f}
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:700;padding:0;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:var(--field);border:2px solid transparent;border-radius:6px;cursor:pointer}
+.row input{position:absolute;opacity:0}.row label:has(:checked){border-color:var(--ink)}.row label:has(:focus-visible){outline:3px solid var(--line)}
+i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line)}
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.goals input{width:100%;height:44px;font:700 18px "Roboto Condensed",sans-serif;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:inherit}
+small{font-size:14px}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<svg id="face" viewBox="0 0 280 280" role="img" aria-label="Watch face preview"></svg>
+<div><h1>Tri watch face</h1>
+<fieldset><legend>Colour</legend><div class="row" id="cols"></div></fieldset>
+<fieldset><legend>Weekly goals</legend><div class="goals">
+<label>Run<input id="grun" type="number" min="0" max="999" value="40"></label>
+<label>Bike<input id="gbike" type="number" min="0" max="999" value="150"></label>
+<label>Swim<input id="gswim" type="number" min="0" max="999" value="6"></label></div></fieldset>
+<fieldset><legend>Distance</legend><div class="row"><label><input type="radio" name="unit" id="ukm" value="km" checked>Kilometres</label><label><input type="radio" name="unit" id="umi" value="mi">Miles</label></div></fieldset>
+<small>The clock is live. Weather, activity and body readings are sample values.</small></div></main>
+<script>{
+// bright / dim pairs, all from the 64-colour palette of Garmin MIP displays
+const themes=[['Amber','#ffaa00','#ff5500'],['Lime','#aaff00','#55aa00'],['Cyan','#00ffff','#00aaaa'],['Pink','#ff55ff','#aa55aa'],['White','#ffffff','#aaaaaa']];
+const $=i=>document.getElementById(i),p=n=>String(n).padStart(2,'0');
+$('cols').innerHTML=themes.map((t,k)=>`<label><input type="radio" name="col" id="col${k}" value="${k}" ${k?'':'checked'}><i style="background:${t[1]}"></i>${t[0]}</label>`).join('');
+const week=[['RUN','grun',24.3],['BIKE','gbike',96.5],['SWIM','gswim',4.2]];
+function draw(){
+ const [,a,d]=themes[document.querySelector('[name=col]:checked').value],mi=$('umi').checked,n=new Date();
+ const T=(x,y,s,f=a,z=17,an='start',e='')=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" text-anchor="${an}" ${e}>${s}</text>`;
+ const day=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,0))/864e5);
+ const D=['SUN','MON','TUE','WED','THU','FRI','SAT'][n.getDay()],M='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[n.getMonth()];
+ const big='font-family="Rajdhani"',c=[60,97,129,161,198];
+ const rows=week.map(([l,id,km],i)=>{const y=204+i*18,g=Math.max(0,+$(id).value||0),v=km*(mi?.621371:1),r=g?Math.min(1,v/g):0;
+  return T(54,y,l,d)+T(134,y,v.toFixed(1),a,17,'end')+`<rect x="142.500" y="${y-10.5}" width="50" height="8" fill="none" stroke="#aaaaaa"/><rect x="144" y="${y-9}" width="${47*r}" height="5" fill="${a}"/>`+T(198,y,g+(mi?'mi':'km'),'#aaaaaa',14)}).join('');
+ $('face').innerHTML=`<g font-family="Roboto Condensed" font-weight="700">
+ <path d="M133 7h14M133 273h14" stroke="${d}" stroke-width="2"/>
+ <path d="M25 73.500A133 133 0 0 0 25 206.500M255 73.500A133 133 0 0 1 255 206.500" fill="none" stroke="${d}" stroke-width="2.500"/>
+ <path d="M80 32l5-9 5 9zM146 23l5 9 5-9z" fill="${d}"/>${T(93,33,'07:13')}${T(159,33,'21:37')}
+ ${T(140,57,'9°C // PT.CLOUD',a,17,'middle')}
+ <path d="M46 71H36V141H46M212 71H222V141H212" fill="none" stroke="${d}" stroke-width="2"/>
+ ${[...p(n.getHours())+':'+p(n.getMinutes())].map((s,i)=>T(c[i],s==':'?125:131,s,a,78,'middle',big)).join('')}
+ ${T(228,141,p(n.getSeconds()),d,27,'start',big)}
+ ${T(140,162,`${D} ${n.getDate()} ${M} // D${day}`,a,17,'middle')}
+ ${T(54,183,'82%')}
+ <g fill="${d}"><ellipse cx="105" cy="174" rx="2.700" ry="4"/><circle cx="105" cy="181" r="2"/><ellipse cx="112" cy="171" rx="2.700" ry="4"/><circle cx="112" cy="178" r="2"/></g>${T(119,183,'8412')}
+ <path d="M178 182h4v-4h4v-4h4v-4h4" fill="none" stroke="${d}" stroke-width="2.200"/>${T(199,183,'12')}
+ ${rows}
+ <path transform="translate(118 251)" d="M8 14L1 7A4 4 0 0 1 8 2A4 4 0 0 1 15 7Z" fill="#ff0000"/>${T(138,266,'62','#ff0000',22)}</g>`;
+}
+document.addEventListener('input',draw);draw();setInterval(draw,1000);
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={};document.querySelectorAll('input').forEach(e=>was[e.id]=v(e));addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).map(i=>[i,v($(i))])}))},true);h?.ready(d=>d?._?.forEach(([i,b])=>{const e=$(i);if(!e||v(e)===b)return;if(b===true)e.click();else if(b!==false){e.value=b;e.dispatchEvent(new Event('input',{bubbles:true}))}}))</script>
+</body></html>
