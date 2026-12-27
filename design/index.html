@@ -40,17 +40,15 @@ function draw(){
  const T=(x,y,s,f=a,z=17,an='start',e='')=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" text-anchor="${an}" ${e}>${s}</text>`;
  const day=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,0))/864e5);
  const D=['SUN','MON','TUE','WED','THU','FRI','SAT'][n.getDay()],M='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[n.getMonth()];
- const big='font-family="Rajdhani"',c=[60,97,129,161,198];
+ const big='font-family="Rajdhani"',c=[51,88,120,152,189];
  const rows=week.map(([l,id,km],i)=>{const y=204+i*18,g=Math.max(0,+$(id).value||0),v=km*(mi?.621371:1),r=g?Math.min(1,v/g):0;
   return T(54,y,l,d)+T(134,y,v.toFixed(1),a,17,'end')+`<rect x="142.500" y="${y-10.5}" width="50" height="8" fill="none" stroke="#aaaaaa"/><rect x="144" y="${y-9}" width="${47*r}" height="5" fill="${a}"/>`+T(198,y,g+(mi?'mi':'km'),'#aaaaaa',14)}).join('');
  $('face').innerHTML=`<g font-family="Roboto Condensed" font-weight="700">
  <path d="M133 7h14M133 273h14" stroke="${d}" stroke-width="2"/>
- <path d="M25 73.500A133 133 0 0 0 25 206.500M255 73.500A133 133 0 0 1 255 206.500" fill="none" stroke="${d}" stroke-width="2.500"/>
  <path d="M80 32l5-9 5 9zM146 23l5 9 5-9z" fill="${d}"/>${T(93,33,'07:13')}${T(159,33,'21:37')}
  ${T(140,57,'9°C // PT.CLOUD',a,17,'middle')}
- <path d="M46 71H36V141H46M212 71H222V141H212" fill="none" stroke="${d}" stroke-width="2"/>
  ${[...p(n.getHours())+':'+p(n.getMinutes())].map((s,i)=>T(c[i],s==':'?125:131,s,a,78,'middle',big)).join('')}
- ${T(228,141,p(n.getSeconds()),d,27,'start',big)}
+ ${T(219,141,p(n.getSeconds()),d,27,'start',big)}
  ${T(140,162,`${D} ${n.getDate()} ${M} // D${day}`,a,17,'middle')}
  ${T(54,183,'82%')}
  <g fill="${d}"><ellipse cx="105" cy="174" rx="2.700" ry="4"/><circle cx="105" cy="181" r="2"/><ellipse cx="112" cy="171" rx="2.700" ry="4"/><circle cx="112" cy="178" r="2"/></g>${T(119,183,'8412')}

@@ -105,7 +105,7 @@ class TriView extends WatchUi.WatchFace {
 
     // Once a second while the watch is in low-power mode.
     function onPartialUpdate(dc as Dc) as Void {
-        dc.setClip(226, 121, 30, 22);
+        dc.setClip(217, 121, 30, 22);
         dc.setColor(_dim, Graphics.COLOR_BLACK);
         dc.clear();
         drawSeconds(dc);
@@ -121,17 +121,6 @@ class TriView extends WatchUi.WatchFace {
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(133, 6, 14, 2);
         dc.fillRectangle(133, 272, 14, 2);
-        dc.setPenWidth(3);
-        dc.drawArc(140, 140, 133, Graphics.ARC_COUNTER_CLOCKWISE, 150, 210);
-        dc.drawArc(140, 140, 133, Graphics.ARC_COUNTER_CLOCKWISE, 330, 30);
-        dc.setPenWidth(1);
-        // Brackets around the time
-        dc.fillRectangle(35, 70, 2, 72);
-        dc.fillRectangle(35, 70, 11, 2);
-        dc.fillRectangle(35, 140, 11, 2);
-        dc.fillRectangle(221, 70, 2, 72);
-        dc.fillRectangle(212, 70, 11, 2);
-        dc.fillRectangle(212, 140, 11, 2);
     }
 
     private function drawTop(dc as Dc) as Void {
@@ -150,11 +139,11 @@ class TriView extends WatchUi.WatchFace {
         var hours = (t.hour as Number).format("%02d");
         var minutes = (t.min as Number).format("%02d");
         // Fixed digit positions, so the time does not shift as it changes.
-        put(dc, 60, 130, _time, _bright, hours.substring(0, 1) as String, CENTER);
-        put(dc, 97, 130, _time, _bright, hours.substring(1, 2) as String, CENTER);
-        put(dc, 129, 124, _time, _bright, ":", CENTER);
-        put(dc, 161, 130, _time, _bright, minutes.substring(0, 1) as String, CENTER);
-        put(dc, 198, 130, _time, _bright, minutes.substring(1, 2) as String, CENTER);
+        put(dc, 51, 130, _time, _bright, hours.substring(0, 1) as String, CENTER);
+        put(dc, 88, 130, _time, _bright, hours.substring(1, 2) as String, CENTER);
+        put(dc, 120, 124, _time, _bright, ":", CENTER);
+        put(dc, 152, 130, _time, _bright, minutes.substring(0, 1) as String, CENTER);
+        put(dc, 189, 130, _time, _bright, minutes.substring(1, 2) as String, CENTER);
 
         var before = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334] as Array<Number>;
         var leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
@@ -165,8 +154,8 @@ class TriView extends WatchUi.WatchFace {
 
     private function drawSeconds(dc as Dc) as Void {
         var s = System.getClockTime().sec.format("%02d");
-        put(dc, 234, 141, _seconds, _dim, s.substring(0, 1) as String, CENTER);
-        put(dc, 248, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
+        put(dc, 225, 141, _seconds, _dim, s.substring(0, 1) as String, CENTER);
+        put(dc, 239, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
     }
 
     // Battery, steps, floors climbed
