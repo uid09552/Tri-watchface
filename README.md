@@ -1,32 +1,100 @@
 # Tri Watch Face
 
-Connect IQ watch face for the Garmin Enduro 3 (280 x 280 MIP, 64 colours).
+A triathlon watch face for the Garmin Enduro 3 (280 × 280 MIP display), written
+in Monkey C with Connect IQ.
 
-Shows sunrise and sunset, weather, calories burned (total, or estimated active), 24-hour time with seconds, date and day of
-year, battery %, steps, floors climbed, this week's run, bike and swim distance
-against your goals, and heart rate in red.
-Seconds and heart rate are hidden while the watch is idle, to save battery.
+![Amber, Matrix green, retro LCD grey and dark LCD styles](design/enduro3-preview.png)
 
-Settings, on the watch or in the Connect IQ phone app: colour (amber, Matrix
-green, retro LCD grey or dark LCD), total or active calories, weekly goals, kilometres or miles. The week starts on Monday. Sideloaded builds only have the settings on the watch.
+*Preview with sample values, drawn by `tools/preview.py`.*
 
-Touch and hold an element to open its app (heart rate, weather, sunrise, sunset,
-date, calories, battery, steps, floors, weekly run and bike).
+## Features
+
+- Sunrise, sunset, temperature and weather
+- 24-hour time, date and day of the year
+- Battery, steps, floors climbed and calories
+- This week's run, bike and swim distance against your goals
+- Seconds and heart rate, shown only while the watch is awake
+- Four styles: amber, Matrix green, retro LCD grey, dark LCD
+- Touch and hold an item to open its app
+
+## Settings
+
+On the watch (watch face settings), or in the Connect IQ phone app for store
+installs. Sideloaded builds can only be set on the watch.
+
+| Setting | Choices | Default |
+|---|---|---|
+| Colour | Amber, Matrix green, Retro LCD grey, Dark LCD | Amber |
+| Weekly run / bike / swim goal | 0–999 | 40 / 150 / 6 |
+| Distance unit | Kilometres, Miles | Kilometres |
+| Calories | Total, Active (estimate) | Total |
 
 ## Build
 
-1. Install the Connect IQ SDK and the Enduro 3 device with Garmin's SDK Manager
-   (needs a free Garmin account).
-2. Create a developer key and keep it out of git:
-   `openssl genrsa 4096 | openssl pkcs8 -topk8 -outform DER -nocrypt -out developer_key.der`
-3. `monkeyc -d enduro3 -f monkey.jungle -o bin/TriWatchFace.prg -y developer_key.der -r -w -l 3`
-4. Try it in the simulator (`connectiq`, then `monkeydo bin/TriWatchFace.prg enduro3`)
+1. Install the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/)
+   and, in its SDK Manager, the Enduro 3 device (needs a free Garmin account).
+2. Create a developer key. Keep it private; `.gitignore` excludes it.
+
+   ```sh
+   openssl genrsa 4096 | openssl pkcs8 -topk8 -outform DER -nocrypt -out developer_key.der
+   ```
+
+3. Compile:
+
+   ```sh
+   monkeyc -d enduro3 -f monkey.jungle -o bin/TriWatchFace.prg -y developer_key.der -r -w -l 3
+   ```
+
+4. Try it in the simulator (`connectiq`, then `monkeydo bin/TriWatchFace.prg enduro3`),
    or copy the `.prg` to `GARMIN/Apps` on the watch over USB.
 
-## Files
+If you publish your own version, give it a new application `id` in
+`manifest.xml`.
 
-- `source/`: the watch face
-- `design/`: interactive mock-up and previews
-- `tools/make_fonts.py`: rebuilds the bitmap fonts from Rajdhani Bold and
-  Roboto Condensed Bold (both SIL Open Font License, from Google Fonts)
-- `tools/preview.py`: approximate preview without Garmin's simulator (Pillow)
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `source/` | View, data, settings and touch handling |
+| `resources/` | Strings, settings, bitmap fonts, icon |
+| `tools/make_fonts.py` | Rebuilds fonts and icon: `python3 tools/make_fonts.py Rajdhani-Bold.ttf RobotoCondensed-Bold.ttf` |
+| `tools/preview.py` | Approximate preview without the simulator: `python3 tools/preview.py out.png [style 0-3]` |
+| `design/` | Preview image and an HTML mock-up |
+
+Both tools need Python 3 and [Pillow](https://pypi.org/project/pillow/). The
+layout is fixed for 280 × 280, so other screen sizes need new coordinates.
+
+## Battery
+
+While idle the face redraws once a minute, without seconds or heart rate. While
+awake, everything else is drawn into a buffer and copied each second.
+
+| Data | Read at most every |
+|---|---|
+| Battery, steps, floors, calories | 1 minute awake, 5 minutes idle |
+| Activity history, weather, sun times | 30 minutes (5 if weather is missing), and on return to the face |
+
+## Privacy and permissions
+
+The face has no network permission and sends nothing anywhere.
+
+| Permission | Used for |
+|---|---|
+| UserProfile | Weekly distances from activity history; resting-calorie estimate |
+| Positioning | Sunrise and sunset. A position rounded to about 1 km is stored on the watch. GPS is never started |
+| ComplicationSubscriber | Opening apps on touch and hold; fallback weekly totals |
+
+## Limitations
+
+- Developed for and installed only on the Enduro 3.
+- Weekly distances count only activities stored on the watch, from Monday.
+  Multisport activities may not be counted.
+- Garmin reports only total calories. "Active" subtracts a resting estimate
+  (Mifflin-St Jeor) based on your watch profile.
+
+## License
+
+[MIT](LICENSE). The bitmap fonts made from Rajdhani and Roboto Condensed stay
+under the SIL Open Font License; see [licenses](licenses/README.md).
+
+This is an independent project, not affiliated with or endorsed by Garmin.
