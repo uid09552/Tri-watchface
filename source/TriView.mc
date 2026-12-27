@@ -30,7 +30,7 @@ class TriView extends WatchUi.WatchFace {
     private var _miles as Boolean = false;
     private var _goals as Array<Number> = [0, 0, 0] as Array<Number>;
 
-    private var _week as Array<Number> = [0, 0, 0] as Array<Number>;
+    private var _week as Array<Numeric?> = [null, null, null] as Array<Numeric?>;
     private var _sky as Array<String> = ["--:--", "--:--", ""] as Array<String>;
     private var _loadedAt as Number = 0;
 
@@ -170,14 +170,15 @@ class TriView extends WatchUi.WatchFace {
 
     private function drawSport(dc as Dc, i as Number) as Void {
         var y = 204 + i * 18;
-        var distance = _week[i] / (_miles ? 1609.344 : 1000.0);
+        var metres = _week[i];
+        var distance = metres == null ? 0.0 : metres / (_miles ? 1609.344 : 1000.0);
         var goal = _goals[i];
         var part = goal > 0 ? distance / goal : 0.0;
         if (part > 1) {
             part = 1.0;
         }
         put(dc, 54, y, _text, _dim, (["RUN", "BIKE", "SWIM"] as Array<String>)[i], LEFT);
-        put(dc, 134, y, _text, _bright, distance.format("%.1f"), RIGHT);
+        put(dc, 134, y, _text, _bright, metres == null ? "--" : distance.format("%.1f"), RIGHT);
         dc.setColor(GREY, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(142, y - 11, 51, 9);
         dc.setColor(_bright, Graphics.COLOR_TRANSPARENT);

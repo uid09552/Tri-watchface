@@ -9,7 +9,7 @@ against your goals, and heart rate in red.
 
 Settings, on the watch or in the Connect IQ phone app: colour (amber or Matrix
 green), weekly goals,
-kilometres or miles. Sideloaded builds only have the settings on the watch.
+kilometres or miles. The week starts on Monday. Sideloaded builds only have the settings on the watch.
 
 ## Build
 

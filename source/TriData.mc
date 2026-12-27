@@ -1,6 +1,7 @@
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
 import Toybox.Application;
+import Toybox.Complications;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Position;
@@ -13,29 +14,34 @@ import Toybox.Weather;
 module TriData {
     const GARMIN_EPOCH = 631065600; // 1989-12-31 UTC in Unix seconds
 
-    // Metres since the start of the week: [run, bike, swim].
-    function weekMetres() as Array<Number> {
+    // Metres since Monday: [run, bike, swim]. Null means the watch gave no data.
+    // Not DeviceSettings.firstDayOfWeek: set to Sunday, it hides the whole
+    // training week on a Sunday.
+    function weekMetres() as Array<Numeric?> {
         var sums = [0, 0, 0] as Array<Number>;
+        var found = false;
         var now = Time.now().value();
         var weekday = Gregorian.info(Time.now(), Time.FORMAT_SHORT).day_of_week as Number;
-        var back = (weekday - System.getDeviceSettings().firstDayOfWeek + 7) % 7;
+        var back = (weekday + 5) % 7; // Sunday is 1, Monday is 2
         var start = Time.today().value() - back * Gregorian.SECONDS_PER_DAY;
 
         var history = UserProfile.getUserActivityHistory();
         var entry = history.next();
         while (entry != null) {
+            found = true;
             var started = entry.startTime;
             var metres = entry.distance;
             if (started != null && metres != null) {
                 var t = started.value();
-                // Some firmware counts startTime from Garmin's 1989 epoch.
-                if (t + GARMIN_EPOCH <= now + Gregorian.SECONDS_PER_DAY) {
+                // Some firmware counts startTime from Garmin's 1989 epoch. Subtract
+                // here: adding to a Unix time overflows a 32-bit Number.
+                if (t <= now + Gregorian.SECONDS_PER_DAY - GARMIN_EPOCH) {
                     t += GARMIN_EPOCH;
                 }
                 if (t >= start) {
                     if (entry.type == Activity.SPORT_RUNNING) {
                         sums[0] += metres;
-                    } else if (entry.type == Activity.SPORT_CYCLING) {
+                    } else if (entry.type == Activity.SPORT_CYCLING || entry.type == Activity.SPORT_E_BIKING) {
                         sums[1] += metres;
                     } else if (entry.type == Activity.SPORT_SWIMMING) {
                         sums[2] += metres;
@@ -44,7 +50,27 @@ module TriData {
             }
             entry = history.next();
         }
-        return sums;
+        if (!found) {
+            // No history at all: use the watch's own totals (none for swims).
+            return [
+                nativeMetres(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
+                nativeMetres(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE),
+                null
+            ] as Array<Numeric?>;
+        }
+        return sums as Array<Numeric?>;
+    }
+
+    function nativeMetres(type as Complications.Type) as Numeric? {
+        try {
+            var value = Complications.getComplication(new Complications.Id(type)).value;
+            if (value instanceof Float || value instanceof Number) {
+                return value;
+            }
+        } catch (e) {
+            // This watch does not offer it.
+        }
+        return null;
     }
 
     function heartRate() as Number? {
