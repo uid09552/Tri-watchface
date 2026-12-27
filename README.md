@@ -68,6 +68,9 @@ release with the file:
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
+You can also create the release on GitHub (**Releases → Draft a new release**,
+with a new tag); CI then attaches the file to it.
+
 The tag must be three numbers after the `v`. To sign builds with your own key,
 add a repository secret `CIQ_DEVELOPER_KEY` containing
 `base64 -w0 developer_key.der`.

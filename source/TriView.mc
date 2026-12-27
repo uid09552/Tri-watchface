@@ -272,7 +272,7 @@ class TriView extends WatchUi.WatchFace {
         var before = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334] as Array<Number>;
         var leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
         var day = before[month - 1] + (t.day as Number) + (leap && month > 2 ? 1 : 0);
-        put(dc, 140, 162, _text, _bright, Lang.format("$1$ $2$ $3$ // D$4$",
+        put(dc, 140, 162, _text, _bright, Lang.format("$1$ $2$ $3$ | D$4$",
             [DAYS[(t.day_of_week as Number) - 1], t.day, MONTHS[month - 1], day]), CENTER);
     }
 

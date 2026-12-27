@@ -142,7 +142,7 @@ module TriData {
         return null;
     }
 
-    // [sunrise, sunset, "9°C // CLOUDY"]
+    // [sunrise, sunset, "9°C | CLOUDY"]
     function sky() as Array<String> {
         var now = Weather.getCurrentConditions();
         var rise = null;
@@ -164,7 +164,7 @@ module TriData {
                 unit = "F";
             }
             var shown = Math.round(degrees.toFloat()).format("%.0f") + "°" + unit;
-            text = text.equals("") ? shown : shown + " // " + text;
+            text = text.equals("") ? shown : shown + " | " + text;
         }
         return [clock(rise), clock(set), text] as Array<String>;
     }

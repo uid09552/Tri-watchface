@@ -67,10 +67,10 @@ function draw(){
  $('face').innerHTML=`<g font-family="Roboto Condensed" font-weight="700">
  <path d="M133 7h14M133 273h14M7 133v14M273 133v14" stroke="${d}" stroke-width="2"/>
  <path d="M80 32l5-9 5 9zM146 23l5 9 5-9z" fill="${d}"/>${T(93,33,'07:13')}${T(159,33,'21:37')}
- ${T(140,57,'9°C // PT.CLOUD',a,17,'middle')}
+ ${T(140,57,'9°C | PT.CLOUD',a,17,'middle')}
  ${lcd?[...hm].map((s,i)=>seg(c[i],s==':'?129:130,32,49,7,s,a)).join(''):[...hm].map((s,i)=>T(c[i],s==':'?125:131,s,a,78,'middle',big)).join('')}
  ${lcd?seg(239,141,15,24,3,ss[0],d)+seg(256,141,15,24,3,ss[1],d):T(231,141,ss,d,34,'start',big)}
- ${T(140,162,`${D} ${n.getDate()} ${M} // D${day}`,a,17,'middle')}
+ ${T(140,162,`${D} ${n.getDate()} ${M} | D${day}`,a,17,'middle')}
  ${stats(T,a,d,red)}
  ${rows}
  <path transform="translate(118 251)" d="M8 14L1 7A4 4 0 0 1 8 2A4 4 0 0 1 15 7Z" fill="${red}"/>${T(138,266,'62',red,22)}</g>`;

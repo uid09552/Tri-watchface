@@ -54,8 +54,8 @@ def put(x, y, font, colour, text, align):
 
 # Sample value for each text expression, in source order within its function.
 SAMPLES = {
-    "drawTop": ["07:13", "21:37", "-12\u00b0C // PT.CLOUD" if "widest" in sys.argv else "9\u00b0C // PT.CLOUD"],
-    "drawTime": ["2", "0", ":", "4", "8", "WED 30 DEC // D364"],
+    "drawTop": ["07:13", "21:37", "-12\u00b0C | PT.CLOUD" if "widest" in sys.argv else "9\u00b0C | PT.CLOUD"],
+    "drawTime": ["2", "0", ":", "4", "8", "WED 30 DEC | D364"],
     "drawSeconds": ["3", "6"],
     "drawHeart": ["162"],
 }
