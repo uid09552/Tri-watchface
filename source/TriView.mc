@@ -38,6 +38,11 @@ class TriView extends WatchUi.WatchFace {
     private var _week as Array<Numeric?> = [null, null, null] as Array<Numeric?>;
     private var _sky as Array<String> = ["--:--", "--:--", ""] as Array<String>;
     private var _loadedAt as Number = 0;
+    private var _loadedDay as Number = 0;
+
+    private var _frame as Graphics.BufferedBitmap? = null;
+    private var _frameMinute as Number = -1; // -1 means redraw it
+    private var _useFrame as Boolean = true;
 
     private var _asleep as Boolean = false;
 
@@ -64,6 +69,7 @@ class TriView extends WatchUi.WatchFace {
         var lcd = theme == LCD;
         _time = WatchUi.loadResource(lcd ? Rez.Fonts.LcdTime : Rez.Fonts.Time) as WatchUi.FontResource;
         _seconds = WatchUi.loadResource(lcd ? Rez.Fonts.LcdSeconds : Rez.Fonts.Seconds) as WatchUi.FontResource;
+        _frameMinute = -1;
         _miles = numberSetting("Units", 0) == 1;
         _goals = [numberSetting("GoalRun", 40), numberSetting("GoalBike", 150), numberSetting("GoalSwim", 6)] as Array<Number>;
     }
@@ -71,6 +77,7 @@ class TriView extends WatchUi.WatchFace {
     // Coming back from an activity or a menu: reload the weekly totals.
     function onShow() as Void {
         _loadedAt = 0;
+        _frameMinute = -1;
     }
 
     function onEnterSleep() as Void {
@@ -80,32 +87,77 @@ class TriView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _asleep = false;
+        _frameMinute = -1;
         WatchUi.requestUpdate();
     }
 
+    // Once a minute while idle, once a second while awake.
     function onUpdate(dc as Dc) as Void {
         var now = Time.now().value();
-        if (now - _loadedAt >= 300 || now < _loadedAt) {
-            _loadedAt = now;
-            _week = TriData.weekMetres();
-            _sky = TriData.sky();
+        refreshData(now);
+        dc.clearClip();
+        if (_asleep) {
+            // Seconds and heart rate are off to save battery.
+            drawStatic(dc);
+            return;
         }
 
-        dc.clearClip();
+        // Everything but seconds and heart rate is drawn once a minute into
+        // memory; the other 59 updates only copy that picture.
+        var frame = _useFrame ? frameFor(now / 60) : null;
+        if (frame != null) {
+            dc.drawBitmap(0, 0, frame);
+        } else {
+            drawStatic(dc);
+        }
+        drawHeart(dc);
+        drawSeconds(dc);
+    }
+
+    // Activity history and weather are the slow reads: every 30 minutes and on
+    // a new day, or every 5 minutes while weather or sun times are missing.
+    private function refreshData(now as Number) as Void {
+        var today = Time.today().value();
+        var age = now - _loadedAt;
+        var missing = _sky[0].equals("--:--") || _sky[2].equals("NO WEATHER");
+        if (age >= 0 && age < (missing ? 300 : 1800) && today == _loadedDay) {
+            return;
+        }
+        _loadedAt = now;
+        _loadedDay = today;
+        _week = TriData.weekMetres();
+        _sky = TriData.sky();
+        _frameMinute = -1;
+    }
+
+    private function frameFor(minute as Number) as Graphics.BufferedBitmap? {
+        try {
+            if (_frame == null) {
+                // Keep the bitmap itself, so the system cannot drop it.
+                _frame = Graphics.createBufferedBitmap({:width => 280, :height => 280}).get() as Graphics.BufferedBitmap?;
+                _frameMinute = -1;
+            }
+            if (_frame != null && _frameMinute != minute) {
+                drawStatic(_frame.getDc());
+                _frameMinute = minute;
+            }
+        } catch (e) {
+            // No graphics memory: draw straight to the screen from now on.
+            _useFrame = false;
+            _frame = null;
+        }
+        return _frame;
+    }
+
+    private function drawStatic(dc as Dc) as Void {
         dc.setColor(_bright, _back);
         dc.clear();
-
         drawFrame(dc);
         drawTop(dc);
         drawTime(dc);
         drawStats(dc);
         for (var i = 0; i < 3; i++) {
             drawSport(dc, i);
-        }
-        // Off while idle to save battery; onUpdate then runs once a minute.
-        if (!_asleep) {
-            drawHeart(dc);
-            drawSeconds(dc);
         }
     }
 
