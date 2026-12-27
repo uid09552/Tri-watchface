@@ -115,7 +115,7 @@ def run(name, env=None, samples=None):
 
 for part in ("drawFrame", "drawTop", "drawTime", "drawSeconds", "drawStats", "drawHeart"):
     if part not in ("drawSeconds", "drawHeart") or "idle" not in sys.argv:
-        run(part)
+        run(part, {"charge": 100})
 for i, (name, dist, goal, part) in enumerate(SPORTS):
     run("drawSport", {"y": 204 + i * 18, "part": part}, [name, dist, goal])
 

@@ -214,7 +214,14 @@ class TriView extends WatchUi.WatchFace {
         var info = ActivityMonitor.getInfo();
         var steps = info.steps;
         var floors = info.floorsClimbed;
-        put(dc, 54, 183, _text, _bright, System.getSystemStats().battery.format("%.0f") + "%", LEFT);
+        var charge = System.getSystemStats().battery;
+        put(dc, 54, 183, _text, _bright, charge.format("%.0f") + "%", LEFT);
+
+        // Battery icon, filled to the charge level
+        dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(35, 172, 14, 10);
+        dc.fillRectangle(49, 175, 2, 4);
+        dc.fillRectangle(37, 174, (charge / 10).toNumber(), 6);
 
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
         dc.fillEllipse(105, 174, 2, 4);
