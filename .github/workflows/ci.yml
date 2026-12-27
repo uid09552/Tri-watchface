@@ -41,11 +41,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: TriWatchFace
-      - name: Create release
+      # Works for a pushed tag and for a release created on the GitHub website.
+      - name: Publish release file
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "$GITHUB_REF_NAME" TriWatchFace.prg
-          --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
-          --notes "Enduro 3 build: copy TriWatchFace.prg to GARMIN/Apps on the watch.
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" TriWatchFace.prg --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" TriWatchFace.prg --verify-tag --generate-notes \
+              --notes "Enduro 3 build: copy TriWatchFace.prg to GARMIN/Apps on the watch.
           Built without Garmin's official device files."
+          fi
