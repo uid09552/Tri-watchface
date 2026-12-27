@@ -9,10 +9,12 @@ import Toybox.WatchUi;
 // Fixed layout for a 280 x 280 round MIP display. All y values are baselines.
 class TriView extends WatchUi.WatchFace {
     // Bright and dim shade per theme, from the 64-colour MIP palette.
-    private const BRIGHT = [0xFFAA00, 0x00FF00] as Array<Number>;
-    private const DIM = [0xFF5500, 0x00AA00] as Array<Number>;
-    private const GREY = 0xAAAAAA;
-    private const RED = 0xFF0000;
+    private const BRIGHT = [0xFFAA00, 0x00FF00, 0x000000] as Array<Number>;
+    private const DIM = [0xFF5500, 0x00AA00, 0x555555] as Array<Number>;
+    private const BACK = [0x000000, 0x000000, 0xAAAAAA] as Array<Number>;
+    private const MUTED = [0xAAAAAA, 0xAAAAAA, 0x555555] as Array<Number>;
+    private const RED = [0xFF0000, 0xFF0000, 0xAA0000] as Array<Number>;
+    private const LCD = 2; // the theme with segment digits
     private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
     private const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as Array<String>;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT;
@@ -27,6 +29,9 @@ class TriView extends WatchUi.WatchFace {
 
     private var _bright as Number = 0xFFAA00;
     private var _dim as Number = 0xFF5500;
+    private var _back as Number = 0x000000;
+    private var _muted as Number = 0xAAAAAA;
+    private var _red as Number = 0xFF0000;
     private var _miles as Boolean = false;
     private var _goals as Array<Number> = [0, 0, 0] as Array<Number>;
 
@@ -53,6 +58,12 @@ class TriView extends WatchUi.WatchFace {
         }
         _bright = BRIGHT[theme];
         _dim = DIM[theme];
+        _back = BACK[theme];
+        _muted = MUTED[theme];
+        _red = RED[theme];
+        var lcd = theme == LCD;
+        _time = WatchUi.loadResource(lcd ? Rez.Fonts.LcdTime : Rez.Fonts.Time) as WatchUi.FontResource;
+        _seconds = WatchUi.loadResource(lcd ? Rez.Fonts.LcdSeconds : Rez.Fonts.Seconds) as WatchUi.FontResource;
         _miles = numberSetting("Units", 0) == 1;
         _goals = [numberSetting("GoalRun", 40), numberSetting("GoalBike", 150), numberSetting("GoalSwim", 6)] as Array<Number>;
     }
@@ -81,7 +92,7 @@ class TriView extends WatchUi.WatchFace {
         }
 
         dc.clearClip();
-        dc.setColor(_bright, Graphics.COLOR_BLACK);
+        dc.setColor(_bright, _back);
         dc.clear();
 
         drawFrame(dc);
@@ -181,19 +192,19 @@ class TriView extends WatchUi.WatchFace {
         }
         put(dc, 54, y, _text, _dim, (["RUN", "BIKE", "SWIM"] as Array<String>)[i], LEFT);
         put(dc, 134, y, _text, _bright, metres == null ? "--" : distance.format("%.1f"), RIGHT);
-        dc.setColor(GREY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_muted, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(142, y - 11, 51, 9);
         dc.setColor(_bright, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(144, y - 9, (47 * part).toNumber(), 5);
-        put(dc, 198, y, _small, GREY, goal + (_miles ? "mi" : "km"), LEFT);
+        put(dc, 198, y, _small, _muted, goal + (_miles ? "mi" : "km"), LEFT);
     }
 
     private function drawHeart(dc as Dc) as Void {
         var rate = TriData.heartRate();
-        dc.setColor(RED, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(121, 255, 4);
         dc.fillCircle(129, 255, 4);
         dc.fillPolygon([[117, 257], [133, 257], [125, 266]]);
-        put(dc, 138, 266, _heart, RED, rate == null ? "--" : rate.toString(), LEFT);
+        put(dc, 138, 266, _heart, _red, rate == null ? "--" : rate.toString(), LEFT);
     }
 }

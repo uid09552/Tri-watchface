@@ -55,6 +55,47 @@ for name, (path, size, chars) in FONTS.items():
         f'page id=0 file="{name}.png"',
         f"chars count={len(rows)}", *rows]) + "\n")
 
+# Seven-segment digits for the retro LCD theme: which of a-g are lit.
+LIT = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"]
+
+
+def segments(w, h, t):
+    """Outlines of segments a-g in a w x h cell, t thick, with small gaps."""
+    m, k = h // 2, t // 2
+
+    def flat(y):
+        return [(k + 1, y + k), (t, y), (w - 1 - t, y), (w - 2 - k, y + k), (w - 1 - t, y + t - 1), (t, y + t - 1)]
+
+    def tall(x, y0, y1):
+        return [(x + k, y0 + k + 1), (x + t - 1, y0 + t), (x + t - 1, y1 - t), (x + k, y1 - k - 1), (x, y1 - t), (x, y0 + t)]
+
+    mid, r = m - t // 2, w - t
+    return {"a": flat(0), "g": flat(mid), "d": flat(h - t), "f": tall(0, 0, mid + t - 1), "b": tall(r, 0, mid + t - 1),
+            "e": tall(0, mid, h - 1), "c": tall(r, mid, h - 1)}
+
+
+for name, w, h, t in (("lcdtime", 32, 49, 7), ("lcdseconds", 12, 19, 3)):
+    page = Image.new("L", (256, 2 * h + 3))
+    draw = ImageDraw.Draw(page)
+    rows = []
+    for i, lit in enumerate(LIT):
+        x, y = 1 + (i % 6) * (w + 2), 1 + (i // 6) * (h + 1)
+        for s in lit:
+            draw.polygon([(x + a, y + b) for a, b in segments(w, h, t)[s]], fill=255)
+        rows.append((48 + i, x, y, w))
+    x, y = 1 + 5 * (w + 2), 1 + h + 1
+    # The watch draws the colon 6 px above the digits' baseline; undo that here.
+    for top in (h // 4 + 6, h - h // 4 - t + 6):
+        draw.rectangle((x, y + top, x + t - 1, y + top + t - 1), fill=255)
+    rows.append((58, x, y, t))
+    Image.merge("RGBA", (page,) * 4).save(RES / "fonts" / f"{name}.png")
+    (RES / "fonts" / f"{name}.fnt").write_text("\n".join([
+        f'info face="{name}" size={h} bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=1,1 outline=0',
+        f"common lineHeight={h} base={h} scaleW=256 scaleH={2 * h + 3} pages=1 packed=0 alphaChnl=0 redChnl=4 greenChnl=4 blueChnl=4",
+        f'page id=0 file="{name}.png"',
+        f"chars count={len(rows)}",
+        *(f"char id={c} x={x} y={y} width={cw} height={h} xoffset=0 yoffset=0 xadvance={cw} page=0 chnl=15" for c, x, y, cw in rows)]) + "\n")
+
 icon = Image.new("RGB", (40, 40))
 d = ImageDraw.Draw(icon)
 for i, w in enumerate((26, 18, 22)):

@@ -31,30 +31,42 @@ small{font-size:14px}
 <small>The clock is live. Weather, activity and body readings are sample values.</small></div></main>
 <script>{
 // bright / dim pairs, all from the 64-colour palette of Garmin MIP displays
-const themes=[['Amber','#ffaa00','#ff5500'],['Matrix green','#00ff00','#00aa00']];
+const themes=[['Amber','#ffaa00','#ff5500'],['Matrix green','#00ff00','#00aa00'],['Retro LCD grey','#000000','#555555','#aaaaaa','#555555','#aa0000']];
 const $=i=>document.getElementById(i),p=n=>String(n).padStart(2,'0');
-$('cols').innerHTML=themes.map((t,k)=>`<label><input type="radio" name="col" id="col${k}" value="${k}" ${k?'':'checked'}><i style="background:${t[1]}"></i>${t[0]}</label>`).join('');
+$('cols').innerHTML=themes.map((t,k)=>`<label><input type="radio" name="col" id="col${k}" value="${k}" ${k?'':'checked'}><i style="background:${t[3]||t[1]}"></i>${t[0]}</label>`).join('');
 const week=[['RUN','grun',24.3],['BIKE','gbike',96.5],['SWIM','gswim',4.2]];
+// Seven-segment digit centred on x, standing on y
+const LIT=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+function seg(x,y,w,h,t,s,f){
+ const X=x-w/2,Y=y-h,k=t/2,g=t*.12;
+ if(s==':')return [h/4,h*3/4-t].map(o=>`<rect x="${x-k}" y="${Y+o}" width="${t}" height="${t}" fill="${f}"/>`).join('');
+ const H=v=>`M${X+k+g} ${Y+v+k}L${X+t+g} ${Y+v}H${X+w-t-g}L${X+w-k-g} ${Y+v+k}L${X+w-t-g} ${Y+v+t}H${X+t+g}Z`;
+ const V=(u,v)=>`M${X+u+k} ${Y+v+k+g}L${X+u+t} ${Y+v+t+g}V${Y+v+h/2-k-g}L${X+u+k} ${Y+v+h/2-g}L${X+u} ${Y+v+h/2-k-g}V${Y+v+t+g}Z`;
+ const mid=h/2-k,P={a:H(0),g:H(mid),d:H(h-t),f:V(0,0),b:V(w-t,0),e:V(0,mid),c:V(w-t,mid)};
+ return `<path fill="${f}" d="${[...LIT[s]].map(q=>P[q]).join('')}"/>`}
 function draw(){
- const [,a,d]=themes[document.querySelector('[name=col]:checked').value],mi=$('umi').checked,n=new Date();
+ const [,a,d,back='#000000',m='#aaaaaa',red='#ff0000']=themes[document.querySelector('[name=col]:checked').value],mi=$('umi').checked,n=new Date();
  const T=(x,y,s,f=a,z=17,an='start',e='')=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" text-anchor="${an}" ${e}>${s}</text>`;
  const day=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,0))/864e5);
  const D=['SUN','MON','TUE','WED','THU','FRI','SAT'][n.getDay()],M='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[n.getMonth()];
  const big='font-family="Rajdhani"',c=[71,108,140,172,209];
+ const hm=p(n.getHours())+':'+p(n.getMinutes()),ss=p(n.getSeconds());
  const rows=week.map(([l,id,km],i)=>{const y=204+i*18,g=Math.max(0,+$(id).value||0),v=km*(mi?.621371:1),r=g?Math.min(1,v/g):0;
-  return T(54,y,l,d)+T(134,y,v.toFixed(1),a,17,'end')+`<rect x="142.500" y="${y-10.5}" width="50" height="8" fill="none" stroke="#aaaaaa"/><rect x="144" y="${y-9}" width="${47*r}" height="5" fill="${a}"/>`+T(198,y,g+(mi?'mi':'km'),'#aaaaaa',14)}).join('');
+  return T(54,y,l,d)+T(134,y,v.toFixed(1),a,17,'end')+`<rect x="142.500" y="${y-10.5}" width="50" height="8" fill="none" stroke="${m}"/><rect x="144" y="${y-9}" width="${47*r}" height="5" fill="${a}"/>`+T(198,y,g+(mi?'mi':'km'),m,14)}).join('');
+ $('face').style.background=back;
+ const lcd=back!='#000000';
  $('face').innerHTML=`<g font-family="Roboto Condensed" font-weight="700">
  <path d="M133 7h14M133 273h14M7 133v14M273 133v14" stroke="${d}" stroke-width="2"/>
  <path d="M80 32l5-9 5 9zM146 23l5 9 5-9z" fill="${d}"/>${T(93,33,'07:13')}${T(159,33,'21:37')}
  ${T(140,57,'9°C // PT.CLOUD',a,17,'middle')}
- ${[...p(n.getHours())+':'+p(n.getMinutes())].map((s,i)=>T(c[i],s==':'?125:131,s,a,78,'middle',big)).join('')}
- ${T(234,141,p(n.getSeconds()),d,27,'start',big)}
+ ${lcd?[...hm].map((s,i)=>seg(c[i],s==':'?129:130,32,49,7,s,a)).join(''):[...hm].map((s,i)=>T(c[i],s==':'?125:131,s,a,78,'middle',big)).join('')}
+ ${lcd?seg(240,141,12,19,3,ss[0],d)+seg(254,141,12,19,3,ss[1],d):T(234,141,ss,d,27,'start',big)}
  ${T(140,162,`${D} ${n.getDate()} ${M} // D${day}`,a,17,'middle')}
  ${T(54,183,'82%')}
  <g fill="${d}"><ellipse cx="105" cy="174" rx="2.700" ry="4"/><circle cx="105" cy="181" r="2"/><ellipse cx="112" cy="171" rx="2.700" ry="4"/><circle cx="112" cy="178" r="2"/></g>${T(119,183,'8412')}
  <path d="M178 182h4v-4h4v-4h4v-4h4" fill="none" stroke="${d}" stroke-width="2.200"/>${T(199,183,'12')}
  ${rows}
- <path transform="translate(118 251)" d="M8 14L1 7A4 4 0 0 1 8 2A4 4 0 0 1 15 7Z" fill="#ff0000"/>${T(138,266,'62','#ff0000',22)}</g>`;
+ <path transform="translate(118 251)" d="M8 14L1 7A4 4 0 0 1 8 2A4 4 0 0 1 15 7Z" fill="${red}"/>${T(138,266,'62',red,22)}</g>`;
 }
 document.addEventListener('input',draw);draw();setInterval(draw,1000);
 }</script>

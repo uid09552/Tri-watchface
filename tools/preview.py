@@ -2,7 +2,7 @@
 """Approximate the watch face at 280 x 280, without the Garmin simulator.
 
 Reads the drawing calls in source/TriView.mc and the real bitmap fonts, and
-fills in sample values. usage: preview.py out.png [theme 0-1] [scale] [idle]
+fills in sample values. usage: preview.py out.png [theme 0-2] [scale] [idle]
 """
 import math
 import pathlib
@@ -20,8 +20,8 @@ def palette(name):
     return [int(v, 16) for v in re.search(rf"{name} = \[(.*?)\]", SRC)[1].split(",")]
 
 
-COL = {"_bright": palette("BRIGHT")[theme], "_dim": palette("DIM")[theme], "GREY": 0xAAAAAA, "RED": 0xFF0000}
-img = Image.new("RGB", (280, 280))
+COL = {"_bright": palette("BRIGHT")[theme], "_dim": palette("DIM")[theme], "_muted": palette("MUTED")[theme], "_red": palette("RED")[theme]}
+img = Image.new("RGB", (280, 280), "#%06x" % palette("BACK")[theme])
 d = ImageDraw.Draw(img)
 
 
@@ -37,6 +37,8 @@ def load(name):
 
 
 FONTS = {"_" + n: load(n) for n in ("time", "seconds", "text", "small", "heart")}
+if theme == 2:
+    FONTS["_time"], FONTS["_seconds"] = load("lcdtime"), load("lcdseconds")
 
 
 def put(x, y, font, colour, text, align):

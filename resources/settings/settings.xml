@@ -3,6 +3,7 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.Amber</listEntry>
             <listEntry value="1">@Strings.Matrix</listEntry>
+            <listEntry value="2">@Strings.RetroLcd</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.GoalRun" title="@Strings.GoalRun">
