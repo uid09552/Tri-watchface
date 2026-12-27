@@ -1,4 +1,5 @@
 import Toybox.ActivityMonitor;
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
@@ -40,6 +41,7 @@ class TriView extends WatchUi.WatchFace {
     private var _sky as Array<String> = ["--:--", "--:--", ""] as Array<String>;
     private var _loadedAt as Number = 0;
     private var _loadedDay as Number = 0;
+    private var _drawFirst as Boolean = true;
 
     private var _frame as Graphics.BufferedBitmap? = null;
     private var _frameMinute as Number = -1; // -1 means redraw it
@@ -69,6 +71,19 @@ class TriView extends WatchUi.WatchFace {
         _small = WatchUi.loadResource(Rez.Fonts.Small) as WatchUi.FontResource;
         _heart = WatchUi.loadResource(Rez.Fonts.Heart) as WatchUi.FontResource;
         loadSettings();
+        loadSaved();
+    }
+
+    // Last week totals and weather, so the first picture needs no slow reads.
+    private function loadSaved() as Void {
+        var week = Application.Storage.getValue("week");
+        if (week instanceof Array && week.size() == 3) {
+            _week = week as Array<Numeric?>;
+        }
+        var sky = Application.Storage.getValue("sky");
+        if (sky instanceof Array && sky.size() == 3) {
+            _sky = sky as Array<String>;
+        }
     }
 
     function loadSettings() as Void {
@@ -95,6 +110,7 @@ class TriView extends WatchUi.WatchFace {
     function onShow() as Void {
         if (Time.now().value() - _loadedAt >= 60) {
             _loadedAt = 0;
+            _drawFirst = true;
         }
         _frameMinute = -1;
     }
@@ -142,10 +158,18 @@ class TriView extends WatchUi.WatchFace {
         if (age >= 0 && age < (missing ? 300 : 1800) && today == _loadedDay) {
             return;
         }
+        // Show the face first; read history and weather on the next update.
+        if (_drawFirst) {
+            _drawFirst = false;
+            WatchUi.requestUpdate();
+            return;
+        }
         _loadedAt = now;
         _loadedDay = today;
         _week = TriData.weekMetres();
         _sky = TriData.sky();
+        Application.Storage.setValue("week", _week as Array<Application.Storage.ValueType>);
+        Application.Storage.setValue("sky", _sky as Array<Application.Storage.ValueType>);
         _frameMinute = -1;
     }
 
