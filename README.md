@@ -10,6 +10,9 @@ Seconds and heart rate are hidden while the watch is idle, to save battery.
 Settings, on the watch or in the Connect IQ phone app: colour (amber, Matrix
 green or retro LCD grey), weekly goals, kilometres or miles. The week starts on Monday. Sideloaded builds only have the settings on the watch.
 
+Touch and hold an element to open its app (heart rate, weather, sunrise, sunset,
+date, battery, steps, floors, weekly run and bike).
+
 ## Build
 
 1. Install the Connect IQ SDK and the Enduro 3 device with Garmin's SDK Manager
