@@ -91,9 +91,9 @@ class TriView extends WatchUi.WatchFace {
         for (var i = 0; i < 3; i++) {
             drawSport(dc, i);
         }
-        drawHeart(dc);
         // Off while idle to save battery; onUpdate then runs once a minute.
         if (!_asleep) {
+            drawHeart(dc);
             drawSeconds(dc);
         }
     }
