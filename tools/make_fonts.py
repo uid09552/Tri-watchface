@@ -13,10 +13,11 @@ RAJ, ROB = sys.argv[1:3]
 ASCII = "".join(map(chr, range(32, 127))) + "°"
 FONTS = {
     "time": (RAJ, 72, "0123456789:"),
+    "big": (RAJ, 84, "0123456789:"),
     "seconds": (RAJ, 34, "0123456789"),
     "text": (ROB, 17, ASCII),
-    "small": (ROB, 14, "0123456789kmi"),
-    "heart": (ROB, 22, "0123456789-"),
+    "small": (ROB, 14, ASCII),
+    "heart": (ROB, 22, "0123456789.-"),
 }
 
 for name, (path, size, chars) in FONTS.items():

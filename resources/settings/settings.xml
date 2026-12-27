@@ -1,4 +1,12 @@
 <settings>
+    <setting propertyKey="@Properties.Design" title="@Strings.Design">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Classic</listEntry>
+            <listEntry value="1">@Strings.TriColour</listEntry>
+            <listEntry value="2">@Strings.Dials</listEntry>
+            <listEntry value="3">@Strings.Ring</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.Colour" title="@Strings.Colour">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Amber</listEntry>

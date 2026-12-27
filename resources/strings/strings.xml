@@ -1,6 +1,11 @@
 <strings>
     <string id="AppName">Tri Watch Face</string>
-    <string id="Colour">Colour</string>
+    <string id="Design">Design</string>
+    <string id="Classic">Classic</string>
+    <string id="TriColour">Tri Colour</string>
+    <string id="Dials">Three Dials</string>
+    <string id="Ring">Race Ring</string>
+    <string id="Colour">Colour (Classic)</string>
     <string id="Amber">Amber</string>
     <string id="Matrix">Matrix green</string>
     <string id="RetroLcd">Retro LCD grey</string>

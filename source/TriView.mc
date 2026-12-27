@@ -2,6 +2,7 @@ import Toybox.ActivityMonitor;
 import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -16,6 +17,14 @@ class TriView extends WatchUi.WatchFace {
     private const MUTED = [0xAAAAAA, 0xAAAAAA, 0x555555, 0xAAAAAA] as Array<Number>;
     private const RED = [0xFF0000, 0xFF0000, 0xAA0000, 0xFF0000] as Array<Number>;
     private const LCD = 2; // this theme and later ones use segment digits
+    // Designs. All but Classic have fixed colours, one per sport.
+    private const TRI_COLOUR = 1;
+    private const DIALS = 2;
+    private const RING = 3;
+    private const SWIM_BIKE_RUN = [0x00AAFF, 0xFFAA00, 0x55FF00] as Array<Number>;
+    private const TRACK = 0x555555; // the unfilled part of a bar or arc
+    // Bottom edge of sunrise, weather, time, date and stats, per design.
+    private const ROWS = [[40, 68, 146, 167, 189], [40, 60, 132, 153, 181], [34, 52, 122, 141, 164], [46, 65, 139, 161, 186]] as Array<Array<Number> >;
     private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
     private const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as Array<String>;
     private const LEFT = Graphics.TEXT_JUSTIFY_LEFT;
@@ -28,6 +37,7 @@ class TriView extends WatchUi.WatchFace {
     private var _small as WatchUi.FontResource;
     private var _heart as WatchUi.FontResource;
 
+    var design as Number = 0;
     private var _bright as Number = 0xFFAA00;
     private var _dim as Number = 0xFF5500;
     private var _back as Number = 0x000000;
@@ -96,8 +106,20 @@ class TriView extends WatchUi.WatchFace {
         _back = BACK[theme];
         _muted = MUTED[theme];
         _red = RED[theme];
-        var lcd = theme >= LCD;
-        _time = WatchUi.loadResource(lcd ? Rez.Fonts.LcdTime : Rez.Fonts.Time) as WatchUi.FontResource;
+        design = numberSetting("Design", 0);
+        if (design < 0 || design >= ROWS.size()) {
+            design = 0;
+        }
+        if (design != 0) {
+            _bright = 0xFFFFFF;
+            _dim = 0xAAAAAA;
+            _back = 0x000000;
+            _muted = 0xAAAAAA;
+            _red = 0xFF0000;
+        }
+        var lcd = design == 0 && theme >= LCD;
+        var digits = design == 0 ? Rez.Fonts.Time : Rez.Fonts.BigTime;
+        _time = WatchUi.loadResource(lcd ? Rez.Fonts.LcdTime : digits) as WatchUi.FontResource;
         _seconds = WatchUi.loadResource(lcd ? Rez.Fonts.LcdSeconds : Rez.Fonts.Seconds) as WatchUi.FontResource;
         _frameMinute = -1;
         _miles = numberSetting("Units", 0) == 1;
@@ -145,8 +167,17 @@ class TriView extends WatchUi.WatchFace {
         } else {
             drawStatic(dc);
         }
-        drawHeart(dc);
-        drawSeconds(dc);
+        if (design == 0) {
+            drawHeart(dc);
+            drawSeconds(dc);
+        } else {
+            drawLive(dc);
+        }
+    }
+
+    // Lower edges of the rows, for the touch areas.
+    function rows() as Array<Number> {
+        return ROWS[design];
     }
 
     // Activity history and weather are the slow reads: every 30 minutes and on
@@ -225,10 +256,20 @@ class TriView extends WatchUi.WatchFace {
     private function drawStatic(dc as Dc) as Void {
         dc.setColor(_bright, _back);
         dc.clear();
+        if (design == TRI_COLOUR) {
+            drawTriColour(dc);
+            return;
+        } else if (design == DIALS) {
+            drawDials(dc);
+            return;
+        } else if (design == RING) {
+            drawRing(dc);
+            return;
+        }
         drawFrame(dc);
         drawTop(dc);
         drawTime(dc);
-        drawStats(dc);
+        drawStats(dc, 183);
         for (var i = 0; i < 3; i++) {
             drawSport(dc, i);
         }
@@ -258,8 +299,6 @@ class TriView extends WatchUi.WatchFace {
 
     private function drawTime(dc as Dc) as Void {
         var t = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        var month = t.month as Number;
-        var year = t.year as Number;
         var hours = (t.hour as Number).format("%02d");
         var minutes = (t.min as Number).format("%02d");
         // Fixed digit positions, so the time does not shift as it changes.
@@ -269,11 +308,18 @@ class TriView extends WatchUi.WatchFace {
         put(dc, 172, 130, _time, _bright, minutes.substring(0, 1) as String, CENTER);
         put(dc, 209, 130, _time, _bright, minutes.substring(1, 2) as String, CENTER);
 
+        put(dc, 140, 162, _text, _bright, dateText(t), CENTER);
+    }
+
+    // Weekday, date and day of the year.
+    private function dateText(t as Gregorian.Info) as String {
+        var month = t.month as Number;
+        var year = t.year as Number;
         var before = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334] as Array<Number>;
         var leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
         var day = before[month - 1] + (t.day as Number) + (leap && month > 2 ? 1 : 0);
-        put(dc, 140, 162, _text, _bright, Lang.format("$1$ $2$ $3$ | D$4$",
-            [DAYS[(t.day_of_week as Number) - 1], t.day, MONTHS[month - 1], day]), CENTER);
+        return Lang.format("$1$ $2$ $3$ | D$4$",
+            [DAYS[(t.day_of_week as Number) - 1], t.day, MONTHS[month - 1], day]);
     }
 
     private function drawSeconds(dc as Dc) as Void {
@@ -283,7 +329,7 @@ class TriView extends WatchUi.WatchFace {
     }
 
     // Battery, steps, floors climbed, calories: centred as one row whatever the numbers.
-    private function drawStats(dc as Dc) as Void {
+    private function drawStats(dc as Dc, base as Number) as Void {
         var battery = _battery;
         var steps = _steps;
         var floors = _floors;
@@ -299,36 +345,36 @@ class TriView extends WatchUi.WatchFace {
         caloriesX = floorsX + floorsWidth + 12;
 
         // Battery icon, filled to the charge level
-        put(dc, x + 19, 183, _text, _bright, battery, LEFT);
+        put(dc, x + 19, base, _text, _bright, battery, LEFT);
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(x, 172, 14, 10);
-        dc.fillRectangle(x + 14, 175, 2, 4);
-        dc.fillRectangle(x + 2, 174, _charge / 10, 6);
+        dc.drawRectangle(x, base - 11, 14, 10);
+        dc.fillRectangle(x + 14, base - 8, 2, 4);
+        dc.fillRectangle(x + 2, base - 9, _charge / 10, 6);
 
         // Footprints
         x += batteryWidth + 12;
-        dc.fillEllipse(x + 2, 174, 2, 4);
-        dc.fillCircle(x + 2, 181, 1);
-        dc.fillEllipse(x + 9, 171, 2, 4);
-        dc.fillCircle(x + 9, 178, 1);
-        put(dc, x + 16, 183, _text, _bright, steps, LEFT);
+        dc.fillEllipse(x + 2, base - 9, 2, 4);
+        dc.fillCircle(x + 2, base - 2, 1);
+        dc.fillEllipse(x + 9, base - 12, 2, 4);
+        dc.fillCircle(x + 9, base - 5, 1);
+        put(dc, x + 16, base, _text, _bright, steps, LEFT);
 
         // Stairs
         x += stepsWidth + 12;
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < 4; i++) {
-            dc.fillRectangle(x + i * 4, 181 - i * 4, 5, 2);
+            dc.fillRectangle(x + i * 4, base - 2 - i * 4, 5, 2);
             if (i > 0) {
-                dc.fillRectangle(x + i * 4, 181 - i * 4, 2, 6);
+                dc.fillRectangle(x + i * 4, base - 2 - i * 4, 2, 6);
             }
         }
-        put(dc, x + 21, 183, _text, _bright, floors, LEFT);
+        put(dc, x + 21, base, _text, _bright, floors, LEFT);
 
         // Flame and calories
         x += floorsWidth + 12;
         dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([[x + 5, 170], [x + 8, 175], [x + 10, 179], [x + 9, 182], [x + 7, 184], [x + 3, 184], [x + 1, 182], [x, 179], [x + 2, 174], [x + 4, 177]]);
-        put(dc, x + 14, 183, _text, _bright, _calories, LEFT);
+        dc.fillPolygon([[x + 5, base - 13], [x + 8, base - 8], [x + 10, base - 4], [x + 9, base - 1], [x + 7, base + 1], [x + 3, base + 1], [x + 1, base - 1], [x, base - 4], [x + 2, base - 9], [x + 4, base - 6]]);
+        put(dc, x + 14, base, _text, _bright, _calories, LEFT);
     }
 
     private function drawSport(dc as Dc, i as Number) as Void {
@@ -356,5 +402,129 @@ class TriView extends WatchUi.WatchFace {
         dc.fillCircle(129, 255, 4);
         dc.fillPolygon([[117, 257], [133, 257], [125, 266]]);
         put(dc, 138, 266, _heart, _red, rate == null ? "--" : rate.toString(), LEFT);
+    }
+
+    // ---- Designs 1 to 3 ----
+
+    // Sunrise, sunset and weather.
+    private function drawSky(dc as Dc, base as Number, weather as Number) as Void {
+        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[87, base], [92, base - 9], [97, base]]);
+        dc.setColor(0xFF5500, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[148, base - 9], [158, base - 9], [153, base]]);
+        put(dc, 100, base, _text, _muted, _sky[0], LEFT);
+        put(dc, 161, base, _text, _muted, _sky[1], LEFT);
+        put(dc, 140, weather, _text, _bright, _sky[2], CENTER);
+    }
+
+    // Large time with fixed digit positions, and the date below it.
+    private function drawClock(dc as Dc, base as Number, date as Number, dateColour as Number) as Void {
+        var t = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var digits = (t.hour as Number).format("%02d") + (t.min as Number).format("%02d");
+        var x = [48, 91, 165, 208] as Array<Number>;
+        for (var i = 0; i < 4; i++) {
+            put(dc, x[i], base, _time, _bright, digits.substring(i, i + 1) as String, CENTER);
+        }
+        put(dc, 128, base - 7, _time, _bright, ":", CENTER);
+        put(dc, 140, date, _text, dateColour, dateText(t), CENTER);
+    }
+
+    // Weekly distance of sport 0 swim, 1 bike, 2 run: text, goal and part done.
+    private function sport(i as Number) as [String, Number, Float] {
+        var metres = _week[2 - i];
+        var distance = metres == null ? 0.0 : metres / (_miles ? 1609.344 : 1000.0);
+        var goal = _goals[2 - i];
+        var part = goal > 0 ? distance / goal : 0.0;
+        if (part > 1) {
+            part = 1.0;
+        }
+        return [metres == null ? "--" : distance.format("%.1f"), goal, part.toFloat()];
+    }
+
+    private function sportName(i as Number) as String {
+        return (["SWIM", "BIKE", "RUN"] as Array<String>)[i];
+    }
+
+    private function drawTriColour(dc as Dc) as Void {
+        drawSky(dc, 30, 52);
+        drawClock(dc, 126, 148, _muted);
+        dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(45, 156, 191, 1);
+        dc.fillRectangle(45, 181, 191, 1);
+        drawStats(dc, 174);
+        for (var i = 0; i < 3; i++) {
+            var data = sport(i);
+            var y = 201 + i * 19;
+            put(dc, 52, y, _text, SWIM_BIKE_RUN[i], sportName(i), LEFT);
+            put(dc, 136, y, _text, _bright, data[0], RIGHT);
+            var filled = Math.round(data[2] * 10).toNumber();
+            for (var k = 0; k < 10; k++) {
+                dc.setColor(k < filled ? SWIM_BIKE_RUN[i] : TRACK, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(143 + k * 6, y - 10, 5, 10);
+            }
+            put(dc, 207, y, _small, _muted, data[1].toString(), LEFT);
+        }
+    }
+
+    // An arc running clockwise from start, part of sweep degrees long.
+    private function arc(dc as Dc, x as Number, y as Number, radius as Number, colour as Number, start as Number, sweep as Number) as Void {
+        if (sweep <= 0) {
+            return;
+        }
+        dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(x, y, radius, Graphics.ARC_CLOCKWISE, start, (start - sweep + 360) % 360);
+    }
+
+    private function drawDials(dc as Dc) as Void {
+        drawSky(dc, 27, 47);
+        drawClock(dc, 115, 136, _bright);
+        drawStats(dc, 157);
+        for (var i = 0; i < 3; i++) {
+            var data = sport(i);
+            var x = 66 + i * 74;
+            dc.setPenWidth(7);
+            arc(dc, x, 199, 30, TRACK, 225, 270);
+            arc(dc, x, 199, 30, SWIM_BIKE_RUN[i], 225, (data[2] * 270).toNumber());
+            dc.setPenWidth(1);
+            put(dc, x, 204, _heart, _bright, data[0], CENTER);
+            put(dc, x, 219, _small, _muted, "/ " + data[1], CENTER);
+            put(dc, x, 236, _small, SWIM_BIKE_RUN[i], sportName(i), CENTER);
+        }
+    }
+
+    private function drawRing(dc as Dc) as Void {
+        // A third of the edge for each sport: swim left, bike right, run below.
+        var starts = [207, 87, 327] as Array<Number>;
+        for (var i = 0; i < 3; i++) {
+            var data = sport(i);
+            var x = 72 + i * 68;
+            dc.setPenWidth(8);
+            arc(dc, 140, 140, 134, TRACK, starts[i], 114);
+            arc(dc, 140, 140, 134, SWIM_BIKE_RUN[i], starts[i], (data[2] * 114).toNumber());
+            dc.setPenWidth(1);
+            put(dc, x, 203, _small, SWIM_BIKE_RUN[i], sportName(i), CENTER);
+            put(dc, x, 224, _heart, _bright, data[0], CENTER);
+            put(dc, x, 238, _small, _muted, data[1] + (_miles ? " mi" : " km"), CENTER);
+        }
+        drawSky(dc, 40, 59);
+        drawClock(dc, 130, 156, _bright);
+        drawStats(dc, 179);
+    }
+
+    // Seconds and heart rate for designs 1 to 3.
+    private function drawLive(dc as Dc) as Void {
+        var secondsY = design == DIALS ? 115 : (design == RING ? 130 : 126);
+        var s = System.getClockTime().sec.format("%02d");
+        var colour = design == DIALS ? 0xFF5500 : _muted;
+        put(dc, 238, secondsY, _seconds, colour, s.substring(0, 1) as String, CENTER);
+        put(dc, 255, secondsY, _seconds, colour, s.substring(1, 2) as String, CENTER);
+
+        var base = design == DIALS ? 262 : (design == RING ? 260 : 268);
+        var rate = TriData.heartRate();
+        dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(126, base - 8, 4);
+        dc.fillCircle(133, base - 8, 4);
+        dc.fillPolygon([[122, base - 7], [138, base - 7], [130, base + 1]]);
+        put(dc, 142, base, _heart, _bright, rate == null ? "--" : rate.toString(), LEFT);
     }
 }

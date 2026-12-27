@@ -28,19 +28,20 @@ class TriDelegate extends WatchUi.WatchFaceDelegate {
 
     // Touch areas, following the rows drawn by TriView.
     private function typeAt(x as Number, y as Number) as Complications.Type? {
-        if (y < 40) {
+        var rows = _view.rows();
+        if (y < rows[0]) {
             return x < 140 ? Complications.COMPLICATION_TYPE_SUNRISE : Complications.COMPLICATION_TYPE_SUNSET;
         }
-        if (y < 68) {
+        if (y < rows[1]) {
             return Complications.COMPLICATION_TYPE_CURRENT_WEATHER;
         }
-        if (y < 146) {
+        if (y < rows[2]) {
             return null; // the time
         }
-        if (y < 167) {
+        if (y < rows[3]) {
             return Complications.COMPLICATION_TYPE_CALENDAR_EVENTS; // the date
         }
-        if (y < 189) {
+        if (y < rows[4]) {
             if (x < _view.stepsX) {
                 return Complications.COMPLICATION_TYPE_BATTERY;
             }
@@ -49,15 +50,19 @@ class TriDelegate extends WatchUi.WatchFaceDelegate {
             }
             return x < _view.caloriesX ? Complications.COMPLICATION_TYPE_FLOORS_CLIMBED : Complications.COMPLICATION_TYPE_CALORIES;
         }
-        if (y < 208) {
-            return Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE;
+        if (y >= (_view.design == 2 ? 242 : 246)) {
+            return Complications.COMPLICATION_TYPE_HEART_RATE;
         }
-        if (y < 227) {
-            return Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE;
+        // The sports: rows in Classic and Tri Colour, columns in the other two.
+        // Garmin offers no weekly swim app, so swim opens nothing.
+        var run = Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE;
+        var bike = Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE;
+        if (_view.design == 0) {
+            return y < 208 ? run : (y < 227 ? bike : null);
         }
-        if (y < 246) {
-            return null; // swim: Garmin offers no weekly swim app
+        if (_view.design == 1) {
+            return y < 206 ? null : (y < 225 ? bike : run);
         }
-        return Complications.COMPLICATION_TYPE_HEART_RATE;
+        return x < 106 ? null : (x < 175 ? bike : run);
     }
 }

@@ -7,7 +7,8 @@ from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "design/screenshots"
-SHOTS = {"amber": (0,), "matrix": (1,), "lcd-grey": (2,), "lcd-dark": (3,), "idle": (0, "idle")}
+SHOTS = {"amber": (0,), "matrix": (1,), "lcd-grey": (2,), "lcd-dark": (3,), "idle": (0, "idle"),
+         "tri-colour": (0, "design=1"), "dials": (0, "design=2"), "ring": (0, "design=3")}
 
 OUT.mkdir(parents=True, exist_ok=True)
 for name, (style, *flags) in SHOTS.items():

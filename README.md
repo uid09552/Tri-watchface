@@ -7,6 +7,12 @@ in Monkey C with Connect IQ.
 |:---:|:---:|:---:|:---:|
 | <img src="design/screenshots/amber.png" width="200" alt="Amber style"> | <img src="design/screenshots/matrix.png" width="200" alt="Matrix green style"> | <img src="design/screenshots/lcd-grey.png" width="200" alt="Retro LCD grey style"> | <img src="design/screenshots/lcd-dark.png" width="200" alt="Dark LCD style"> |
 
+Three more designs give each sport its own colour:
+
+| Tri Colour | Three Dials | Race Ring |
+|:---:|:---:|:---:|
+| <img src="design/screenshots/tri-colour.png" width="200" alt="Tri Colour design"> | <img src="design/screenshots/dials.png" width="200" alt="Three Dials design"> | <img src="design/screenshots/ring.png" width="200" alt="Race Ring design"> |
+
 While the watch is idle, seconds and heart rate are hidden:
 
 <img src="design/screenshots/idle.png" width="200" alt="Idle view without seconds and heart rate">
@@ -21,7 +27,8 @@ not photos of a watch.*
 - Battery, steps, floors climbed and calories
 - This week's run, bike and swim distance against your goals
 - Seconds and heart rate, shown only while the watch is awake
-- Four styles: amber, Matrix green, retro LCD grey, dark LCD
+- Four designs: Classic, Tri Colour, Three Dials, Race Ring
+- Four colours for Classic: amber, Matrix green, retro LCD grey, dark LCD
 - Touch and hold an item to open its app
 
 ## Settings
@@ -31,7 +38,8 @@ installs. Sideloaded builds can only be set on the watch.
 
 | Setting | Choices | Default |
 |---|---|---|
-| Colour | Amber, Matrix green, Retro LCD grey, Dark LCD | Amber |
+| Design | Classic, Tri Colour, Three Dials, Race Ring | Classic |
+| Colour (Classic only) | Amber, Matrix green, Retro LCD grey, Dark LCD | Amber |
 | Weekly run / bike / swim goal | 0–999 | 40 / 150 / 6 |
 | Distance unit | Kilometres, Miles | Kilometres |
 | Calories | Total, Active (estimate) | Total |

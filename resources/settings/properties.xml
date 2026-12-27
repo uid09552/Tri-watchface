@@ -1,4 +1,5 @@
 <properties>
+    <property id="Design" type="number">0</property>
     <property id="Colour" type="number">0</property>
     <property id="Units" type="number">0</property>
     <property id="GoalRun" type="number">40</property>
