@@ -1,7 +1,9 @@
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
+import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.Position;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -65,18 +67,49 @@ module TriData {
         return Lang.format("$1$:$2$", [t.hour.format("%02d"), t.min.format("%02d")]);
     }
 
+    // Where the weather was observed, else the last GPS fix, else the last
+    // place seen. All need the Positioning permission; GPS is never started.
+    function location(weather as Weather.CurrentConditions?) as Position.Location? {
+        var place = weather != null ? weather.observationLocationPosition : null;
+        if (place == null) {
+            var info = Activity.getActivityInfo();
+            place = info != null ? info.currentLocation : null;
+        }
+        var savedLat = Application.Storage.getValue("lat");
+        var savedLon = Application.Storage.getValue("lon");
+        if (place != null) {
+            // Whole hundredths of a degree (about 1 km), saved only on change.
+            var degrees = place.toDegrees();
+            var lat = Math.round(degrees[0] * 100).toNumber();
+            var lon = Math.round(degrees[1] * 100).toNumber();
+            if (!lat.equals(savedLat) || !lon.equals(savedLon)) {
+                Application.Storage.setValue("lat", lat);
+                Application.Storage.setValue("lon", lon);
+            }
+            return place;
+        }
+        if (savedLat instanceof Number && savedLon instanceof Number) {
+            return new Position.Location({
+                :latitude => savedLat / 100.0,
+                :longitude => savedLon / 100.0,
+                :format => :degrees
+            });
+        }
+        return null;
+    }
+
     // [sunrise, sunset, "9°C // CLOUDY"]
     function sky() as Array<String> {
         var now = Weather.getCurrentConditions();
-        if (now == null) {
-            return ["--:--", "--:--", "NO WEATHER"] as Array<String>;
-        }
         var rise = null;
         var set = null;
-        var place = now.observationLocationPosition;
+        var place = location(now);
         if (place != null) {
             rise = Weather.getSunrise(place, Time.now());
             set = Weather.getSunset(place, Time.now());
+        }
+        if (now == null) {
+            return [clock(rise), clock(set), "NO WEATHER"] as Array<String>;
         }
         var text = condition(now.condition);
         var degrees = now.temperature;

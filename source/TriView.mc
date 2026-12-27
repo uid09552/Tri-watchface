@@ -35,7 +35,6 @@ class TriView extends WatchUi.WatchFace {
     private var _loadedAt as Number = 0;
 
     private var _asleep as Boolean = false;
-    private var _partial as Boolean = true;
 
     function initialize() {
         WatchFace.initialize();
@@ -73,11 +72,6 @@ class TriView extends WatchUi.WatchFace {
         WatchUi.requestUpdate();
     }
 
-    // The system stops calling onPartialUpdate; hide seconds while asleep.
-    function stopPartialUpdates() as Void {
-        _partial = false;
-    }
-
     function onUpdate(dc as Dc) as Void {
         var now = Time.now().value();
         if (now - _loadedAt >= 300 || now < _loadedAt) {
@@ -98,18 +92,10 @@ class TriView extends WatchUi.WatchFace {
             drawSport(dc, i);
         }
         drawHeart(dc);
-        if (!_asleep || _partial) {
+        // Off while idle to save battery; onUpdate then runs once a minute.
+        if (!_asleep) {
             drawSeconds(dc);
         }
-    }
-
-    // Once a second while the watch is in low-power mode.
-    function onPartialUpdate(dc as Dc) as Void {
-        dc.setClip(217, 121, 30, 22);
-        dc.setColor(_dim, Graphics.COLOR_BLACK);
-        dc.clear();
-        drawSeconds(dc);
-        dc.clearClip();
     }
 
     private function put(dc as Dc, x as Number, baseline as Number, font as WatchUi.FontResource, colour as Number, text as String, align as Graphics.TextJustification) as Void {
@@ -139,11 +125,11 @@ class TriView extends WatchUi.WatchFace {
         var hours = (t.hour as Number).format("%02d");
         var minutes = (t.min as Number).format("%02d");
         // Fixed digit positions, so the time does not shift as it changes.
-        put(dc, 51, 130, _time, _bright, hours.substring(0, 1) as String, CENTER);
-        put(dc, 88, 130, _time, _bright, hours.substring(1, 2) as String, CENTER);
-        put(dc, 120, 124, _time, _bright, ":", CENTER);
-        put(dc, 152, 130, _time, _bright, minutes.substring(0, 1) as String, CENTER);
-        put(dc, 189, 130, _time, _bright, minutes.substring(1, 2) as String, CENTER);
+        put(dc, 71, 130, _time, _bright, hours.substring(0, 1) as String, CENTER);
+        put(dc, 108, 130, _time, _bright, hours.substring(1, 2) as String, CENTER);
+        put(dc, 140, 124, _time, _bright, ":", CENTER);
+        put(dc, 172, 130, _time, _bright, minutes.substring(0, 1) as String, CENTER);
+        put(dc, 209, 130, _time, _bright, minutes.substring(1, 2) as String, CENTER);
 
         var before = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334] as Array<Number>;
         var leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
@@ -154,8 +140,8 @@ class TriView extends WatchUi.WatchFace {
 
     private function drawSeconds(dc as Dc) as Void {
         var s = System.getClockTime().sec.format("%02d");
-        put(dc, 225, 141, _seconds, _dim, s.substring(0, 1) as String, CENTER);
-        put(dc, 239, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
+        put(dc, 240, 141, _seconds, _dim, s.substring(0, 1) as String, CENTER);
+        put(dc, 254, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
     }
 
     // Battery, steps, floors climbed
@@ -206,18 +192,5 @@ class TriView extends WatchUi.WatchFace {
         dc.fillCircle(129, 255, 4);
         dc.fillPolygon([[117, 257], [133, 257], [125, 266]]);
         put(dc, 138, 266, _heart, RED, rate == null ? "--" : rate.toString(), LEFT);
-    }
-}
-
-class TriDelegate extends WatchUi.WatchFaceDelegate {
-    private var _view as TriView;
-
-    function initialize(view as TriView) {
-        WatchFaceDelegate.initialize();
-        _view = view;
-    }
-
-    function onPowerBudgetExceeded(info as WatchFacePowerInfo) as Void {
-        _view.stopPartialUpdates();
     }
 }

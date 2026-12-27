@@ -2,7 +2,7 @@
 """Approximate the watch face at 280 x 280, without the Garmin simulator.
 
 Reads the drawing calls in source/TriView.mc and the real bitmap fonts, and
-fills in sample values. usage: preview.py out.png [theme 0-1] [scale]
+fills in sample values. usage: preview.py out.png [theme 0-1] [scale] [idle]
 """
 import math
 import pathlib
@@ -112,7 +112,8 @@ def run(name, env=None, samples=None):
 
 
 for part in ("drawFrame", "drawTop", "drawTime", "drawSeconds", "drawStats", "drawHeart"):
-    run(part)
+    if part != "drawSeconds" or "idle" not in sys.argv:
+        run(part)
 for i, (name, dist, goal, part) in enumerate(SPORTS):
     run("drawSport", {"y": 204 + i * 18, "part": part}, [name, dist, goal])
 

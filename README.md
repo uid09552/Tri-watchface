@@ -2,7 +2,8 @@
 
 Connect IQ watch face for the Garmin Enduro 3 (280 x 280 MIP, 64 colours).
 
-Shows sunrise and sunset, weather, 24-hour time with seconds, date and day of
+Shows sunrise and sunset, weather, 24-hour time with seconds (hidden
+while idle to save battery), date and day of
 year, battery %, steps, floors climbed, this week's run, bike and swim distance
 against your goals, and heart rate in red.
 
