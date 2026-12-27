@@ -107,6 +107,8 @@ class TriView extends WatchUi.WatchFace {
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(133, 6, 14, 2);
         dc.fillRectangle(133, 272, 14, 2);
+        dc.fillRectangle(6, 133, 2, 14);
+        dc.fillRectangle(272, 133, 2, 14);
     }
 
     private function drawTop(dc as Dc) as Void {
