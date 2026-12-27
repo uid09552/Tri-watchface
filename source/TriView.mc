@@ -46,6 +46,15 @@ class TriView extends WatchUi.WatchFace {
 
     private var _asleep as Boolean = false;
 
+    // Body numbers, cached: see refreshStats.
+    private var _charge as Number = 0;
+    private var _battery as String = "--";
+    private var _steps as String = "--";
+    private var _floors as String = "--";
+    private var _calories as String = "--";
+    private var _statsAt as Number = 0;
+    private var _statsDay as Number = 0;
+
     var caloriesX as Number = 140; // where a touch means calories, not weather
     var stepsX as Number = 100; // same for steps and floors in the row below
     var floorsX as Number = 170;
@@ -80,7 +89,9 @@ class TriView extends WatchUi.WatchFace {
 
     // Coming back from an activity or a menu: reload the weekly totals.
     function onShow() as Void {
-        _loadedAt = 0;
+        if (Time.now().value() - _loadedAt >= 60) {
+            _loadedAt = 0;
+        }
         _frameMinute = -1;
     }
 
@@ -91,7 +102,6 @@ class TriView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _asleep = false;
-        _frameMinute = -1;
         WatchUi.requestUpdate();
     }
 
@@ -99,6 +109,7 @@ class TriView extends WatchUi.WatchFace {
     function onUpdate(dc as Dc) as Void {
         var now = Time.now().value();
         refreshData(now);
+        refreshStats(now);
         dc.clearClip();
         if (_asleep) {
             // Seconds and heart rate are off to save battery.
@@ -132,6 +143,36 @@ class TriView extends WatchUi.WatchFace {
         _week = TriData.weekMetres();
         _sky = TriData.sky();
         _frameMinute = -1;
+    }
+
+    // Battery, steps, floors and calories: read at most once a minute while
+    // awake and every 5 minutes while idle, and again on a new day.
+    private function refreshStats(now as Number) as Void {
+        var today = Time.today().value();
+        var age = now - _statsAt;
+        if (age >= 0 && age < (_asleep ? 300 : 60) && today == _statsDay) {
+            return;
+        }
+        _statsAt = now;
+        _statsDay = today;
+
+        var info = ActivityMonitor.getInfo();
+        var stepCount = info.steps;
+        var floorCount = info.floorsClimbed;
+        var active = TriData.activeCalories();
+        var charge = System.getSystemStats().battery;
+        var battery = charge.format("%.0f") + "%";
+        var steps = stepCount == null ? "--" : stepCount.toString();
+        var floors = floorCount == null ? "--" : floorCount.toString();
+        var calories = active == null ? "--" : active.toString();
+        if (!battery.equals(_battery) || !steps.equals(_steps) || !floors.equals(_floors) || !calories.equals(_calories)) {
+            _charge = charge.toNumber();
+            _battery = battery;
+            _steps = steps;
+            _floors = floors;
+            _calories = calories;
+            _frameMinute = -1;
+        }
     }
 
     private function frameFor(minute as Number) as Graphics.BufferedBitmap? {
@@ -189,8 +230,7 @@ class TriView extends WatchUi.WatchFace {
 
     // Temperature (and weather) followed by active calories, centred together.
     private function drawWeather(dc as Dc) as Void {
-        var active = TriData.activeCalories();
-        var calories = active == null ? "--" : active.toString();
+        var calories = _calories;
         var weather = _sky[2];
         var weatherWidth = dc.getTextWidthInPixels(weather, _text);
         var gap = weather.equals("") ? 0 : 12;
@@ -200,7 +240,7 @@ class TriView extends WatchUi.WatchFace {
         caloriesX = x - gap / 2;
 
         // Flame icon
-        dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon([[x + 5, 44], [x + 8, 49], [x + 10, 53], [x + 9, 56], [x + 7, 58], [x + 3, 58], [x + 1, 56], [x, 53], [x + 2, 48], [x + 4, 51]]);
         put(dc, x + 14, 57, _text, _bright, calories, LEFT);
     }
@@ -233,13 +273,9 @@ class TriView extends WatchUi.WatchFace {
 
     // Battery, steps, floors climbed, centred as one row whatever the numbers.
     private function drawStats(dc as Dc) as Void {
-        var info = ActivityMonitor.getInfo();
-        var charge = System.getSystemStats().battery;
-        var battery = charge.format("%.0f") + "%";
-        var stepCount = info.steps;
-        var floorCount = info.floorsClimbed;
-        var steps = stepCount == null ? "--" : stepCount.toString();
-        var floors = floorCount == null ? "--" : floorCount.toString();
+        var battery = _battery;
+        var steps = _steps;
+        var floors = _floors;
 
         // Each part is its icon's width plus its number; 16 px between parts.
         var batteryWidth = 19 + dc.getTextWidthInPixels(battery, _text);
@@ -254,7 +290,7 @@ class TriView extends WatchUi.WatchFace {
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
         dc.drawRectangle(x, 172, 14, 10);
         dc.fillRectangle(x + 14, 175, 2, 4);
-        dc.fillRectangle(x + 2, 174, (charge / 10).toNumber(), 6);
+        dc.fillRectangle(x + 2, 174, _charge / 10, 6);
 
         // Footprints
         x += batteryWidth + 16;

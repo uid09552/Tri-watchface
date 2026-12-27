@@ -113,7 +113,7 @@ def weather(text, calories):
     put(x, 57, "_text", "_bright", text, "LEFT")
     x += width(text) + gap
     flame = re.search(r"fillPolygon\((\[\[x .*?)\);", SRC)[1]
-    d.polygon([tuple(p) for p in eval(flame, {}, {"x": x})], fill=rgb(COL["_dim"]))
+    d.polygon([tuple(p) for p in eval(flame, {}, {"x": x})], fill=rgb(COL["_red"]))
     put(x + 14, 57, "_text", "_bright", calories, "LEFT")
 
 
