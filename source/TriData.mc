@@ -142,7 +142,7 @@ module TriData {
         return null;
     }
 
-    // [sunrise, sunset, "9°C // CLOUDY"]; partly cloudy shows only "9°C"
+    // [sunrise, sunset, "9°C // CLOUDY"]
     function sky() as Array<String> {
         var now = Weather.getCurrentConditions();
         var rise = null;
@@ -181,7 +181,7 @@ module TriData {
             case Weather.CONDITION_PARTLY_CLOUDY:
             case Weather.CONDITION_PARTLY_CLEAR:
             case Weather.CONDITION_THIN_CLOUDS:
-                return ""; // left out to make room for calories
+                return "PT.CLOUD";
             case Weather.CONDITION_CLOUDY:
             case Weather.CONDITION_MOSTLY_CLOUDY:
                 return "CLOUDY";

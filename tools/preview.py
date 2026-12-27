@@ -125,7 +125,7 @@ def weather(text, calories):
     put(x + 14, 57, "_text", "_bright", calories, "LEFT")
 
 
-weather("-12\u00b0C // SHOWERS" if "widest" in sys.argv else "9\u00b0C" if "partly" in sys.argv else "9\u00b0C // CLOUDY", "4850" if "widest" in sys.argv else "640")
+weather("-12\u00b0C // PT.CLOUD" if "widest" in sys.argv else "9\u00b0C // PT.CLOUD" if "partly" in sys.argv else "9\u00b0C // CLOUDY", "4850" if "widest" in sys.argv else "640")
 for part in ("drawFrame", "drawTop", "drawTime", "drawSeconds", "drawStats", "drawHeart"):
     if part not in ("drawSeconds", "drawHeart") or "idle" not in sys.argv:
         run(part, {"charge": 100})
