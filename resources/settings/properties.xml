@@ -1,0 +1,7 @@
+<properties>
+    <property id="Colour" type="number">0</property>
+    <property id="Units" type="number">0</property>
+    <property id="GoalRun" type="number">40</property>
+    <property id="GoalBike" type="number">150</property>
+    <property id="GoalSwim" type="number">6</property>
+</properties>

@@ -1,0 +1,152 @@
+import Toybox.Activity;
+import Toybox.ActivityMonitor;
+import Toybox.Lang;
+import Toybox.Math;
+import Toybox.System;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
+import Toybox.UserProfile;
+import Toybox.Weather;
+
+module TriData {
+    const GARMIN_EPOCH = 631065600; // 1989-12-31 UTC in Unix seconds
+
+    // Metres since the start of the week: [run, bike, swim].
+    function weekMetres() as Array<Number> {
+        var sums = [0, 0, 0] as Array<Number>;
+        var now = Time.now().value();
+        var weekday = Gregorian.info(Time.now(), Time.FORMAT_SHORT).day_of_week as Number;
+        var back = (weekday - System.getDeviceSettings().firstDayOfWeek + 7) % 7;
+        var start = Time.today().value() - back * Gregorian.SECONDS_PER_DAY;
+
+        var history = UserProfile.getUserActivityHistory();
+        var entry = history.next();
+        while (entry != null) {
+            var started = entry.startTime;
+            var metres = entry.distance;
+            if (started != null && metres != null) {
+                var t = started.value();
+                // Some firmware counts startTime from Garmin's 1989 epoch.
+                if (t + GARMIN_EPOCH <= now + Gregorian.SECONDS_PER_DAY) {
+                    t += GARMIN_EPOCH;
+                }
+                if (t >= start) {
+                    if (entry.type == Activity.SPORT_RUNNING) {
+                        sums[0] += metres;
+                    } else if (entry.type == Activity.SPORT_CYCLING) {
+                        sums[1] += metres;
+                    } else if (entry.type == Activity.SPORT_SWIMMING) {
+                        sums[2] += metres;
+                    }
+                }
+            }
+            entry = history.next();
+        }
+        return sums;
+    }
+
+    function heartRate() as Number? {
+        var info = Activity.getActivityInfo();
+        if (info != null && info.currentHeartRate != null) {
+            return info.currentHeartRate;
+        }
+        var sample = ActivityMonitor.getHeartRateHistory(1, true).next();
+        if (sample != null && sample.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
+            return sample.heartRate;
+        }
+        return null;
+    }
+
+    function clock(moment as Time.Moment?) as String {
+        if (moment == null) {
+            return "--:--";
+        }
+        var t = Gregorian.info(moment, Time.FORMAT_SHORT);
+        return Lang.format("$1$:$2$", [t.hour.format("%02d"), t.min.format("%02d")]);
+    }
+
+    // [sunrise, sunset, "9°C // CLOUDY"]
+    function sky() as Array<String> {
+        var now = Weather.getCurrentConditions();
+        if (now == null) {
+            return ["--:--", "--:--", "NO WEATHER"] as Array<String>;
+        }
+        var rise = null;
+        var set = null;
+        var place = now.observationLocationPosition;
+        if (place != null) {
+            rise = Weather.getSunrise(place, Time.now());
+            set = Weather.getSunset(place, Time.now());
+        }
+        var text = condition(now.condition);
+        var degrees = now.temperature;
+        if (degrees != null) {
+            var unit = "C";
+            if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+                degrees = degrees * 1.8 + 32;
+                unit = "F";
+            }
+            text = Math.round(degrees.toFloat()).format("%.0f") + "°" + unit + " // " + text;
+        }
+        return [clock(rise), clock(set), text] as Array<String>;
+    }
+
+    function condition(code as Number?) as String {
+        if (code == null) {
+            return "--";
+        }
+        switch (code) {
+            case Weather.CONDITION_CLEAR:
+            case Weather.CONDITION_MOSTLY_CLEAR:
+            case Weather.CONDITION_FAIR:
+                return "CLEAR";
+            case Weather.CONDITION_PARTLY_CLOUDY:
+            case Weather.CONDITION_PARTLY_CLEAR:
+            case Weather.CONDITION_THIN_CLOUDS:
+                return "PT.CLOUD";
+            case Weather.CONDITION_CLOUDY:
+            case Weather.CONDITION_MOSTLY_CLOUDY:
+                return "CLOUDY";
+            case Weather.CONDITION_WINDY:
+            case Weather.CONDITION_SQUALL:
+                return "WINDY";
+            case Weather.CONDITION_FOG:
+            case Weather.CONDITION_MIST:
+            case Weather.CONDITION_HAZE:
+            case Weather.CONDITION_HAZY:
+                return "FOG";
+            case Weather.CONDITION_LIGHT_RAIN:
+            case Weather.CONDITION_DRIZZLE:
+                return "LT.RAIN";
+            case Weather.CONDITION_RAIN:
+            case Weather.CONDITION_HEAVY_RAIN:
+            case Weather.CONDITION_FREEZING_RAIN:
+                return "RAIN";
+            case Weather.CONDITION_SHOWERS:
+            case Weather.CONDITION_LIGHT_SHOWERS:
+            case Weather.CONDITION_HEAVY_SHOWERS:
+            case Weather.CONDITION_SCATTERED_SHOWERS:
+            case Weather.CONDITION_CHANCE_OF_SHOWERS:
+                return "SHOWERS";
+            case Weather.CONDITION_THUNDERSTORMS:
+            case Weather.CONDITION_SCATTERED_THUNDERSTORMS:
+            case Weather.CONDITION_CHANCE_OF_THUNDERSTORMS:
+                return "STORM";
+            case Weather.CONDITION_SNOW:
+            case Weather.CONDITION_LIGHT_SNOW:
+            case Weather.CONDITION_HEAVY_SNOW:
+            case Weather.CONDITION_FLURRIES:
+            case Weather.CONDITION_ICE_SNOW:
+                return "SNOW";
+            case Weather.CONDITION_WINTRY_MIX:
+            case Weather.CONDITION_RAIN_SNOW:
+            case Weather.CONDITION_LIGHT_RAIN_SNOW:
+            case Weather.CONDITION_HEAVY_RAIN_SNOW:
+            case Weather.CONDITION_SLEET:
+                return "SLEET";
+            case Weather.CONDITION_HAIL:
+                return "HAIL";
+        }
+        return "--";
+    }
+}

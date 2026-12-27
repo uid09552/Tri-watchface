@@ -1,0 +1,7 @@
+<fonts>
+    <font id="Time" filename="time.fnt"/>
+    <font id="Seconds" filename="seconds.fnt"/>
+    <font id="Text" filename="text.fnt"/>
+    <font id="Small" filename="small.fnt"/>
+    <font id="Heart" filename="heart.fnt"/>
+</fonts>
