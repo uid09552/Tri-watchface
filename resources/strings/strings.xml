@@ -2,10 +2,7 @@
     <string id="AppName">Tri Watch Face</string>
     <string id="Colour">Colour</string>
     <string id="Amber">Amber</string>
-    <string id="Lime">Lime</string>
-    <string id="Cyan">Cyan</string>
-    <string id="Pink">Pink</string>
-    <string id="White">White</string>
+    <string id="Matrix">Matrix green</string>
     <string id="Units">Distance unit</string>
     <string id="Km">Kilometres</string>
     <string id="Mi">Miles</string>

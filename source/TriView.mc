@@ -9,8 +9,8 @@ import Toybox.WatchUi;
 // Fixed layout for a 280 x 280 round MIP display. All y values are baselines.
 class TriView extends WatchUi.WatchFace {
     // Bright and dim shade per theme, from the 64-colour MIP palette.
-    private const BRIGHT = [0xFFAA00, 0xAAFF00, 0x00FFFF, 0xFF55FF, 0xFFFFFF] as Array<Number>;
-    private const DIM = [0xFF5500, 0x55AA00, 0x00AAAA, 0xAA55AA, 0xAAAAAA] as Array<Number>;
+    private const BRIGHT = [0xFFAA00, 0x00FF00] as Array<Number>;
+    private const DIM = [0xFF5500, 0x00AA00] as Array<Number>;
     private const GREY = 0xAAAAAA;
     private const RED = 0xFF0000;
     private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;

@@ -2,10 +2,7 @@
     <setting propertyKey="@Properties.Colour" title="@Strings.Colour">
         <settingConfig type="list">
             <listEntry value="0">@Strings.Amber</listEntry>
-            <listEntry value="1">@Strings.Lime</listEntry>
-            <listEntry value="2">@Strings.Cyan</listEntry>
-            <listEntry value="3">@Strings.Pink</listEntry>
-            <listEntry value="4">@Strings.White</listEntry>
+            <listEntry value="1">@Strings.Matrix</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.GoalRun" title="@Strings.GoalRun">

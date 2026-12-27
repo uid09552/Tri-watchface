@@ -6,7 +6,8 @@ Shows sunrise and sunset, weather, 24-hour time with seconds, date and day of
 year, battery %, steps, floors climbed, this week's run, bike and swim distance
 against your goals, and heart rate in red.
 
-Settings, on the watch or in the Connect IQ phone app: colour, weekly goals,
+Settings, on the watch or in the Connect IQ phone app: colour (amber or Matrix
+green), weekly goals,
 kilometres or miles. Sideloaded builds only have the settings on the watch.
 
 ## Build

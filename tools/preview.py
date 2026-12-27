@@ -2,7 +2,7 @@
 """Approximate the watch face at 280 x 280, without the Garmin simulator.
 
 Reads the drawing calls in source/TriView.mc and the real bitmap fonts, and
-fills in sample values. usage: preview.py out.png [theme 0-4] [scale]
+fills in sample values. usage: preview.py out.png [theme 0-1] [scale]
 """
 import math
 import pathlib

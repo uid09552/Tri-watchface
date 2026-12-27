@@ -35,7 +35,7 @@ class SettingsMenu extends WatchUi.Menu2 {
 
 function choiceNames(key as String) as Array<ResourceId>? {
     if (key.equals("Colour")) {
-        return [Rez.Strings.Amber, Rez.Strings.Lime, Rez.Strings.Cyan, Rez.Strings.Pink, Rez.Strings.White] as Array<ResourceId>;
+        return [Rez.Strings.Amber, Rez.Strings.Matrix] as Array<ResourceId>;
     }
     if (key.equals("Units")) {
         return [Rez.Strings.Km, Rez.Strings.Mi] as Array<ResourceId>;

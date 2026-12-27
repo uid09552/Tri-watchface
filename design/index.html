@@ -31,7 +31,7 @@ small{font-size:14px}
 <small>The clock is live. Weather, activity and body readings are sample values.</small></div></main>
 <script>{
 // bright / dim pairs, all from the 64-colour palette of Garmin MIP displays
-const themes=[['Amber','#ffaa00','#ff5500'],['Lime','#aaff00','#55aa00'],['Cyan','#00ffff','#00aaaa'],['Pink','#ff55ff','#aa55aa'],['White','#ffffff','#aaaaaa']];
+const themes=[['Amber','#ffaa00','#ff5500'],['Matrix green','#00ff00','#00aa00']];
 const $=i=>document.getElementById(i),p=n=>String(n).padStart(2,'0');
 $('cols').innerHTML=themes.map((t,k)=>`<label><input type="radio" name="col" id="col${k}" value="${k}" ${k?'':'checked'}><i style="background:${t[1]}"></i>${t[0]}</label>`).join('');
 const week=[['RUN','grun',24.3],['BIKE','gbike',96.5],['SWIM','gswim',4.2]];
