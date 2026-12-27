@@ -51,6 +51,23 @@ installs. Sideloaded builds can only be set on the watch.
 If you publish your own version, give it a new application `id` in
 `manifest.xml`.
 
+## CI and releases
+
+Every push and pull request builds the face with `ci/build.sh`; the `.prg` is
+attached to the workflow run. A tag such as `v1.0.0` also creates a GitHub
+release with the file:
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+The tag must be three numbers after the `v`. To sign builds with your own key,
+add a repository secret `CIQ_DEVELOPER_KEY` containing
+`base64 -w0 developer_key.der`.
+
+CI has no Garmin login, so it compiles against the stand-in device file
+`ci/enduro3-compiler.json`, not Garmin's own.
+
 ## Project layout
 
 | Path | Contents |
