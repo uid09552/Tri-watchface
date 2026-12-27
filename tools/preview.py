@@ -2,7 +2,7 @@
 """Approximate the watch face at 280 x 280, without the Garmin simulator.
 
 Reads the drawing calls in source/TriView.mc and the real bitmap fonts, and
-fills in sample values. usage: preview.py out.png [theme 0-2] [scale] [idle|partly|widest]
+fills in sample values. usage: preview.py out.png [theme 0-2] [scale] [idle|partly|widest|short]
 """
 import math
 import pathlib
@@ -57,7 +57,6 @@ SAMPLES = {
     "drawTop": ["07:13", "21:37"],
     "drawTime": ["2", "0", ":", "4", "8", "WED 30 DEC // D364"],
     "drawSeconds": ["3", "6"],
-    "drawStats": ["100%", "24812", "128"],
     "drawHeart": ["162"],
 }
 SPORTS = [("RUN", "24.3", "40km", .61), ("BIKE", "196.5", "250km", .79), ("SWIM", "14.2", "16km", .89)]
@@ -103,13 +102,6 @@ def run(name, env=None, samples=None):
         elif m := re.match(r"put\(dc, (\d+), (\w+), (\w+), (\w+), ", s):
             align = re.findall(r"(LEFT|CENTER|RIGHT)\);", body[body.index(s):])[0]
             put(int(m[1]), ev(m[2]), m[3], m[4], samples.pop(0), align)
-    if name == "drawStats":
-        for i in range(4):
-            d.rectangle((178 + i * 4, 181 - i * 4, 182 + i * 4, 182 - i * 4), fill=rgb(COL["_dim"]))
-            if i:
-                d.rectangle((178 + i * 4, 181 - i * 4, 179 + i * 4, 186 - i * 4), fill=rgb(COL["_dim"]))
-        rest = re.findall(r"put\(dc, (\d+), (\d+), (\w+), (\w+), floors", body)[0]
-        put(int(rest[0]), int(rest[1]), rest[2], rest[3], samples.pop(0), "LEFT")
     assert not samples, (name, samples)
 
 
@@ -126,9 +118,36 @@ def weather(text, calories):
 
 
 weather("-12\u00b0C // PT.CLOUD" if "widest" in sys.argv else "9\u00b0C // PT.CLOUD" if "partly" in sys.argv else "9\u00b0C // CLOUDY", "4850" if "widest" in sys.argv else "640")
-for part in ("drawFrame", "drawTop", "drawTime", "drawSeconds", "drawStats", "drawHeart"):
+def stats(battery, charge, steps, floors):
+    chars = FONTS["_text"][1]
+    width = lambda t: sum(chars[ord(c)]["xadvance"] for c in t)
+    dim, box = rgb(COL["_dim"]), lambda x, y, w, h: d.rectangle((x, y, x + w - 1, y + h - 1), fill=rgb(COL["_dim"]))
+    bw, sw, fw = 19 + width(battery), 16 + width(steps), 21 + width(floors)
+    x = 140 - (bw + sw + fw + 32) // 2
+    put(x + 19, 183, "_text", "_bright", battery, "LEFT")
+    d.rectangle((x, 172, x + 13, 181), outline=dim)
+    box(x + 14, 175, 2, 4)
+    box(x + 2, 174, charge // 10, 6)
+    x += bw + 16
+    for cx, cy in ((x + 2, 174), (x + 9, 171)):
+        d.ellipse((cx - 2, cy - 4, cx + 2, cy + 4), fill=dim)
+        d.ellipse((cx - 1, cy + 6, cx + 1, cy + 8), fill=dim)
+    put(x + 16, 183, "_text", "_bright", steps, "LEFT")
+    x += sw + 16
+    for i in range(4):
+        box(x + i * 4, 181 - i * 4, 5, 2)
+        if i:
+            box(x + i * 4, 181 - i * 4, 2, 6)
+    put(x + 21, 183, "_text", "_bright", floors, "LEFT")
+
+
+if "short" in sys.argv:
+    stats("82%", 82, "412", "2")
+else:
+    stats("100%", 100, "24812", "128")
+for part in ("drawFrame", "drawTop", "drawTime", "drawSeconds", "drawHeart"):
     if part not in ("drawSeconds", "drawHeart") or "idle" not in sys.argv:
-        run(part, {"charge": 100})
+        run(part)
 for i, (name, dist, goal, part) in enumerate(SPORTS):
     run("drawSport", {"y": 204 + i * 18, "part": part}, [name, dist, goal])
 

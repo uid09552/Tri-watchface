@@ -47,6 +47,8 @@ class TriView extends WatchUi.WatchFace {
     private var _asleep as Boolean = false;
 
     var caloriesX as Number = 140; // where a touch means calories, not weather
+    var stepsX as Number = 100; // same for steps and floors in the row below
+    var floorsX as Number = 170;
 
     function initialize() {
         WatchFace.initialize();
@@ -229,35 +231,49 @@ class TriView extends WatchUi.WatchFace {
         put(dc, 256, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
     }
 
-    // Battery, steps, floors climbed
+    // Battery, steps, floors climbed, centred as one row whatever the numbers.
     private function drawStats(dc as Dc) as Void {
         var info = ActivityMonitor.getInfo();
-        var steps = info.steps;
-        var floors = info.floorsClimbed;
         var charge = System.getSystemStats().battery;
-        put(dc, 54, 183, _text, _bright, charge.format("%.0f") + "%", LEFT);
+        var battery = charge.format("%.0f") + "%";
+        var stepCount = info.steps;
+        var floorCount = info.floorsClimbed;
+        var steps = stepCount == null ? "--" : stepCount.toString();
+        var floors = floorCount == null ? "--" : floorCount.toString();
+
+        // Each part is its icon's width plus its number; 16 px between parts.
+        var batteryWidth = 19 + dc.getTextWidthInPixels(battery, _text);
+        var stepsWidth = 16 + dc.getTextWidthInPixels(steps, _text);
+        var floorsWidth = 21 + dc.getTextWidthInPixels(floors, _text);
+        var x = 140 - (batteryWidth + stepsWidth + floorsWidth + 32) / 2;
+        stepsX = x + batteryWidth + 8;
+        floorsX = stepsX + stepsWidth + 16;
 
         // Battery icon, filled to the charge level
+        put(dc, x + 19, 183, _text, _bright, battery, LEFT);
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(35, 172, 14, 10);
-        dc.fillRectangle(49, 175, 2, 4);
-        dc.fillRectangle(37, 174, (charge / 10).toNumber(), 6);
+        dc.drawRectangle(x, 172, 14, 10);
+        dc.fillRectangle(x + 14, 175, 2, 4);
+        dc.fillRectangle(x + 2, 174, (charge / 10).toNumber(), 6);
 
-        dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
-        dc.fillEllipse(105, 174, 2, 4);
-        dc.fillCircle(105, 181, 1);
-        dc.fillEllipse(112, 171, 2, 4);
-        dc.fillCircle(112, 178, 1);
-        put(dc, 119, 183, _text, _bright, steps == null ? "--" : steps.toString(), LEFT);
+        // Footprints
+        x += batteryWidth + 16;
+        dc.fillEllipse(x + 2, 174, 2, 4);
+        dc.fillCircle(x + 2, 181, 1);
+        dc.fillEllipse(x + 9, 171, 2, 4);
+        dc.fillCircle(x + 9, 178, 1);
+        put(dc, x + 16, 183, _text, _bright, steps, LEFT);
 
+        // Stairs
+        x += stepsWidth + 16;
         dc.setColor(_dim, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < 4; i++) {
-            dc.fillRectangle(178 + i * 4, 181 - i * 4, 5, 2);
+            dc.fillRectangle(x + i * 4, 181 - i * 4, 5, 2);
             if (i > 0) {
-                dc.fillRectangle(178 + i * 4, 181 - i * 4, 2, 6);
+                dc.fillRectangle(x + i * 4, 181 - i * 4, 2, 6);
             }
         }
-        put(dc, 199, 183, _text, _bright, floors == null ? "--" : floors.toString(), LEFT);
+        put(dc, x + 21, 183, _text, _bright, floors, LEFT);
     }
 
     private function drawSport(dc as Dc, i as Number) as Void {

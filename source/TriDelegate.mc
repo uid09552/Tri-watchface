@@ -41,10 +41,10 @@ class TriDelegate extends WatchUi.WatchFaceDelegate {
             return Complications.COMPLICATION_TYPE_CALENDAR_EVENTS; // the date
         }
         if (y < 189) {
-            if (x < 100) {
+            if (x < _view.stepsX) {
                 return Complications.COMPLICATION_TYPE_BATTERY;
             }
-            return x < 170 ? Complications.COMPLICATION_TYPE_STEPS : Complications.COMPLICATION_TYPE_FLOORS_CLIMBED;
+            return x < _view.floorsX ? Complications.COMPLICATION_TYPE_STEPS : Complications.COMPLICATION_TYPE_FLOORS_CLIMBED;
         }
         if (y < 208) {
             return Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE;

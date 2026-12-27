@@ -63,10 +63,11 @@ function draw(){
  ${lcd?[...hm].map((s,i)=>seg(c[i],s==':'?129:130,32,49,7,s,a)).join(''):[...hm].map((s,i)=>T(c[i],s==':'?125:131,s,a,78,'middle',big)).join('')}
  ${lcd?seg(239,141,15,24,3,ss[0],d)+seg(256,141,15,24,3,ss[1],d):T(231,141,ss,d,34,'start',big)}
  ${T(140,162,`${D} ${n.getDate()} ${M} // D${day}`,a,17,'middle')}
+ <g transform="translate(15 0)">
  ${T(54,183,'82%')}
  <path d="M35.5 172.5h13v9h-13z" fill="none" stroke="${d}"/><path d="M49 175h2v4h-2zM37 174h8v6h-8z" fill="${d}"/>
  <g fill="${d}"><ellipse cx="105" cy="174" rx="2.700" ry="4"/><circle cx="105" cy="181" r="2"/><ellipse cx="112" cy="171" rx="2.700" ry="4"/><circle cx="112" cy="178" r="2"/></g>${T(119,183,'8412')}
- <path d="M178 182h4v-4h4v-4h4v-4h4" fill="none" stroke="${d}" stroke-width="2.200"/>${T(199,183,'12')}
+ <path d="M178 182h4v-4h4v-4h4v-4h4" fill="none" stroke="${d}" stroke-width="2.200"/>${T(199,183,'12')}</g>
  ${rows}
  <path transform="translate(118 251)" d="M8 14L1 7A4 4 0 0 1 8 2A4 4 0 0 1 15 7Z" fill="${red}"/>${T(138,266,'62',red,22)}</g>`;
 }
