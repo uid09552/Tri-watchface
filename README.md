@@ -3,9 +3,16 @@
 A triathlon watch face for the Garmin Enduro 3 (280 × 280 MIP display), written
 in Monkey C with Connect IQ.
 
-![Amber, Matrix green, retro LCD grey and dark LCD styles](design/enduro3-preview.png)
+| Amber | Matrix green | Retro LCD grey | Dark LCD |
+|:---:|:---:|:---:|:---:|
+| <img src="design/screenshots/amber.png" width="200" alt="Amber style"> | <img src="design/screenshots/matrix.png" width="200" alt="Matrix green style"> | <img src="design/screenshots/lcd-grey.png" width="200" alt="Retro LCD grey style"> | <img src="design/screenshots/lcd-dark.png" width="200" alt="Dark LCD style"> |
 
-*Preview with sample values, drawn by `tools/preview.py`.*
+While the watch is idle, seconds and heart rate are hidden:
+
+<img src="design/screenshots/idle.png" width="200" alt="Idle view without seconds and heart rate">
+
+*Screenshots are rendered by `tools/screenshots.py` with sample values; they are
+not photos of a watch.*
 
 ## Features
 
@@ -76,7 +83,8 @@ CI has no Garmin login, so it compiles against the stand-in device file
 | `resources/` | Strings, settings, bitmap fonts, icon |
 | `tools/make_fonts.py` | Rebuilds fonts and icon: `python3 tools/make_fonts.py Rajdhani-Bold.ttf RobotoCondensed-Bold.ttf` |
 | `tools/preview.py` | Approximate preview without the simulator: `python3 tools/preview.py out.png [style 0-3]` |
-| `design/` | Preview image and an HTML mock-up |
+| `tools/screenshots.py` | Rebuilds the screenshots above |
+| `design/` | Screenshots and an HTML mock-up |
 
 Both tools need Python 3 and [Pillow](https://pypi.org/project/pillow/). The
 layout is fixed for 280 × 280, so other screen sizes need new coordinates.
