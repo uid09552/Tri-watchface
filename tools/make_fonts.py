@@ -13,7 +13,7 @@ RAJ, ROB = sys.argv[1:3]
 ASCII = "".join(map(chr, range(32, 127))) + "°"
 FONTS = {
     "time": (RAJ, 72, "0123456789:"),
-    "seconds": (RAJ, 27, "0123456789"),
+    "seconds": (RAJ, 34, "0123456789"),
     "text": (ROB, 17, ASCII),
     "small": (ROB, 14, "0123456789kmi"),
     "heart": (ROB, 22, "0123456789-"),
@@ -74,7 +74,7 @@ def segments(w, h, t):
             "e": tall(0, mid, h - 1), "c": tall(r, mid, h - 1)}
 
 
-for name, w, h, t in (("lcdtime", 32, 49, 7), ("lcdseconds", 12, 19, 3)):
+for name, w, h, t in (("lcdtime", 32, 49, 7), ("lcdseconds", 15, 24, 3)):
     page = Image.new("L", (256, 2 * h + 3))
     draw = ImageDraw.Draw(page)
     rows = []

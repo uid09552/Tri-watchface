@@ -205,8 +205,8 @@ class TriView extends WatchUi.WatchFace {
 
     private function drawSeconds(dc as Dc) as Void {
         var s = System.getClockTime().sec.format("%02d");
-        put(dc, 240, 141, _seconds, _dim, s.substring(0, 1) as String, CENTER);
-        put(dc, 254, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
+        put(dc, 239, 141, _seconds, _dim, s.substring(0, 1) as String, CENTER);
+        put(dc, 256, 141, _seconds, _dim, s.substring(1, 2) as String, CENTER);
     }
 
     // Battery, steps, floors climbed
