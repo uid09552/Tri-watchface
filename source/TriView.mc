@@ -52,6 +52,7 @@ class TriView extends WatchUi.WatchFace {
     private var _loadedAt as Number = 0;
     private var _loadedDay as Number = 0;
     private var _drawFirst as Boolean = true;
+    private var _cached as Boolean = false; // there are totals to show meanwhile
 
     private var _frame as Graphics.BufferedBitmap? = null;
     private var _frameMinute as Number = -1; // -1 means redraw it
@@ -89,6 +90,7 @@ class TriView extends WatchUi.WatchFace {
         var week = Application.Storage.getValue("week");
         if (week instanceof Array && week.size() == 3) {
             _week = week as Array<Numeric?>;
+            _cached = true;
         }
         var sky = Application.Storage.getValue("sky");
         if (sky instanceof Array && sky.size() == 3) {
@@ -182,7 +184,12 @@ class TriView extends WatchUi.WatchFace {
 
     // Activity history and weather are the slow reads: every 30 minutes and on
     // a new day, or every 5 minutes while weather or sun times are missing.
+    // The watch ignores buttons while they run, so they wait until it is idle.
+    // Only a first start, with nothing saved to show, reads them right away.
     private function refreshData(now as Number) as Void {
+        if (!_asleep && _cached) {
+            return;
+        }
         var today = Time.today().value();
         var age = now - _loadedAt;
         var missing = _sky[0].equals("--:--") || _sky[2].equals("NO WEATHER");
@@ -198,6 +205,7 @@ class TriView extends WatchUi.WatchFace {
         _loadedAt = now;
         _loadedDay = today;
         _week = TriData.weekMetres();
+        _cached = true;
         _sky = TriData.sky();
         Application.Storage.setValue("week", _week as Array<Application.Storage.ValueType>);
         Application.Storage.setValue("sky", _sky as Array<Application.Storage.ValueType>);

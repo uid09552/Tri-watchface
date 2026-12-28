@@ -108,7 +108,11 @@ awake, everything else is drawn into a buffer and copied each second.
 | Data | Read at most every |
 |---|---|
 | Battery, steps, floors, calories | 1 minute awake, 5 minutes idle |
-| Activity history, weather, sun times | 30 minutes (5 if weather is missing), and on return to the face |
+| Activity history, weather, sun times | 30 minutes (5 if weather is missing), and after returning to the face |
+
+The last row is read only while the watch is idle, because buttons do not respond
+while it is being read. After an activity, the new totals appear once the watch
+goes idle.
 
 ## Privacy and permissions
 
