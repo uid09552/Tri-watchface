@@ -48,10 +48,11 @@ class TriView extends WatchUi.WatchFace {
     private var _activeOnly as Boolean = false; // else total calories
     private var _goals as Array<Number> = [0, 0, 0] as Array<Number>;
 
-    private var _week as Array<Numeric?> = [null, null, null] as Array<Numeric?>;
+    private var _week as Array<Numeric?> = [null, null, null, null] as Array<Numeric?>;
     private var _sky as Array<String> = ["--:--", "--:--", ""] as Array<String>;
     private var _detail as String = ""; // weather details, Data design
-    private var _health as Array<String> = ["--", "--", "--", "--", "--", "--", "--"] as Array<String>;
+    private var _health as Array<Numeric?> = [null, null, null, null] as Array<Numeric?>;
+    private var _distance as String = "--"; // walked, run and ridden today
     private var _loadedAt as Number = 0;
     private var _loadedDay as Number = 0;
     private var _drawFirst as Boolean = true;
@@ -91,7 +92,7 @@ class TriView extends WatchUi.WatchFace {
     // Last week totals and weather, so the first picture needs no slow reads.
     private function loadSaved() as Void {
         var week = Application.Storage.getValue("week");
-        if (week instanceof Array && week.size() == 3) {
+        if (week instanceof Array && week.size() == 4) {
             _week = week as Array<Numeric?>;
             _cached = true;
         }
@@ -232,15 +233,18 @@ class TriView extends WatchUi.WatchFace {
         _statsAt = now;
         _statsDay = today;
 
+        var info = ActivityMonitor.getInfo();
         if (design == DATA) {
             var health = TriData.health();
-            if (!health.toString().equals(_health.toString())) {
+            var centimetres = info.distance;
+            var distance = centimetres == null ? "--" : (centimetres / (_miles ? 160934.4 : 100000.0)).format("%.1f");
+            if (!health.toString().equals(_health.toString()) || !distance.equals(_distance)) {
                 _health = health;
+                _distance = distance;
                 _frameMinute = -1;
             }
         }
 
-        var info = ActivityMonitor.getInfo();
         var stepCount = info.steps;
         var floorCount = info.floorsClimbed;
         var burned = _activeOnly ? TriData.activeCalories() : info.calories;
@@ -554,25 +558,66 @@ class TriView extends WatchUi.WatchFace {
         put(dc, 140, 137, _text, _bright, dateText(t), CENTER);
         drawStats(dc, 156);
 
-        var labels = ["BODY", "STRESS", "RECOV", "VO2MAX"] as Array<String>;
+        divider(dc, 162);
         for (var i = 0; i < 4; i++) {
-            var column = 62 + i * 52;
-            put(dc, column, 173, _small, _muted, labels[i], CENTER);
-            put(dc, column, 189, _text, _bright, _health[i], CENTER);
+            drawGauge(dc, i);
         }
+        divider(dc, 200);
 
         for (var i = 0; i < 3; i++) {
             var data = sport(i);
             var column = 72 + i * 68;
-            put(dc, column, 204, _small, SWIM_BIKE_RUN[i], sportName(i) + " /" + data[1], CENTER);
-            put(dc, column, 221, _text, _bright, data[0], CENTER);
+            put(dc, column, 213, _small, SWIM_BIKE_RUN[i], sportName(i) + " /" + data[1], CENTER);
+            put(dc, column, 229, _text, _bright, data[0], CENTER);
             dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(column - 24, 225, 48, 4);
+            dc.fillRectangle(column - 24, 232, 48, 4);
             dc.setColor(SWIM_BIKE_RUN[i], Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(column - 24, 225, (data[2] * 48).toNumber(), 4);
+            dc.fillRectangle(column - 24, 232, (data[2] * 48).toNumber(), 4);
         }
 
-        put(dc, 140, 243, _small, _muted, "REST " + _health[4] + " | " + _health[5] + " MIN | " + _health[6], CENTER);
+        put(dc, 140, 249, _small, _muted, "TRAIN " + trained() + " | " + _distance + (_miles ? " mi" : " km"), CENTER);
+    }
+
+    private function divider(dc as Dc, y as Number) as Void {
+        dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(40, y, 200, 1);
+    }
+
+    // Hours and minutes of activities today.
+    private function trained() as String {
+        var seconds = _week[3];
+        if (seconds == null) {
+            return "--";
+        }
+        var minutes = seconds.toNumber() / 60;
+        return (minutes / 60) + ":" + (minutes % 60).format("%02d");
+    }
+
+    // One of today's four numbers with a bar in green, orange or red.
+    private function drawGauge(dc as Dc, i as Number) as Void {
+        var x = 62 + i * 52;
+        var value = _health[i];
+        put(dc, x, 180, _heart, _bright, value == null ? "--" : value.format("%.0f"), CENTER);
+        put(dc, x, 192, _small, _muted, (["BODY", "STRESS", "RECOV h", "TSS~"] as Array<String>)[i], CENTER);
+        dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x - 18, 195, 36, 3);
+        if (value == null) {
+            return;
+        }
+        // Full bar, then where it turns orange and red. Body Battery counts
+        // the other way: a low value is the bad one.
+        var full = ([100, 100, 72, 150] as Array<Number>)[i];
+        var colour = 0x55FF00;
+        if (i == 0) {
+            colour = value < 25 ? 0xFF0000 : (value < 50 ? 0xFFAA00 : colour);
+        } else {
+            var orange = ([0, 40, 12, 60] as Array<Number>)[i];
+            var red = ([0, 70, 36, 120] as Array<Number>)[i];
+            colour = value >= red ? 0xFF0000 : (value >= orange ? 0xFFAA00 : colour);
+        }
+        var part = value >= full ? 36 : (value.toFloat() * 36 / full).toNumber();
+        dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(x - 18, 195, part, 3);
     }
 
     // Seconds and heart rate for designs 1 to 4.
@@ -584,7 +629,7 @@ class TriView extends WatchUi.WatchFace {
         put(dc, secondsX, secondsY, _seconds, colour, s.substring(0, 1) as String, CENTER);
         put(dc, secondsX + 17, secondsY, _seconds, colour, s.substring(1, 2) as String, CENTER);
 
-        var base = design == DIALS ? 262 : (design == RING ? 260 : (design == DATA ? 264 : 268));
+        var base = design == DIALS ? 262 : (design == RING ? 260 : 268);
         var rate = TriData.heartRate();
         dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(126, base - 8, 4);

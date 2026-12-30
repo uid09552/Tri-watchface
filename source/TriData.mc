@@ -14,16 +14,19 @@ import Toybox.Weather;
 module TriData {
     const GARMIN_EPOCH = 631065600; // 1989-12-31 UTC in Unix seconds
 
-    // Metres since Monday: [run, bike, swim]. Null means the watch gave no data.
+    // [run, bike, swim metres since Monday, seconds trained today]. Null means the
+    // watch gave no data.
     // Not DeviceSettings.firstDayOfWeek: set to Sunday, it hides the whole
     // training week on a Sunday.
     function weekMetres() as Array<Numeric?> {
-        var sums = [0, 0, 0] as Array<Number>;
+        var sums = [0, 0, 0, 0] as Array<Number>;
         var found = false;
         var now = Time.now().value();
         var weekday = Gregorian.info(Time.now(), Time.FORMAT_SHORT).day_of_week as Number;
         var back = (weekday + 5) % 7; // Sunday is 1, Monday is 2
         var start = Time.today().value() - back * Gregorian.SECONDS_PER_DAY;
+
+        var today = Time.today().value();
 
         var history = UserProfile.getUserActivityHistory();
         var entry = history.next();
@@ -37,6 +40,10 @@ module TriData {
                 // here: adding to a Unix time overflows a 32-bit Number.
                 if (t <= now + Gregorian.SECONDS_PER_DAY - GARMIN_EPOCH) {
                     t += GARMIN_EPOCH;
+                }
+                var duration = entry.duration;
+                if (t >= today && duration != null) {
+                    sums[3] += duration.value();
                 }
                 if (t >= start) {
                     if (entry.type == Activity.SPORT_RUNNING) {
@@ -55,6 +62,7 @@ module TriData {
             return [
                 complicationValue(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
                 complicationValue(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE),
+                null,
                 null
             ] as Array<Numeric?>;
         }
@@ -73,30 +81,28 @@ module TriData {
         return null;
     }
 
-    // For the Data design: [Body Battery, stress, recovery hours, VO2max,
-    // resting heart rate, intensity minutes this week, altitude].
-    function health() as Array<String> {
+    // For the Data design, all about today: [Body Battery, stress, recovery
+    // hours, estimated TSS].
+    function health() as Array<Numeric?> {
         var info = ActivityMonitor.getInfo();
-        var profile = UserProfile.getProfile();
-        var activity = Activity.getActivityInfo();
         var stress = info has :stressScore ? info.stressScore : null;
-        var minutes = info.activeMinutesWeek;
-        var altitude = activity != null ? activity.altitude : null;
-        var metres = System.getDeviceSettings().elevationUnits == System.UNIT_METRIC;
-        var recovery = info.timeToRecovery;
         return [
-            number(complicationValue(Complications.COMPLICATION_TYPE_BODY_BATTERY)),
-            number(stress),
-            recovery == null ? "--" : recovery + "h",
-            number(profile.vo2maxRunning),
-            number(profile.restingHeartRate),
-            number(minutes == null ? null : minutes.total),
-            altitude == null ? "--" : (metres ? altitude : altitude * 3.28084).format("%.0f") + (metres ? "m" : "ft")
-        ] as Array<String>;
+            complicationValue(Complications.COMPLICATION_TYPE_BODY_BATTERY),
+            stress,
+            info.timeToRecovery,
+            loadEstimate(info)
+        ] as Array<Numeric?>;
     }
 
-    function number(value as Numeric?) as String {
-        return value == null ? "--" : value.format("%.0f");
+    // Garmin gives a watch face no Training Stress Score. Estimate it from
+    // today's heart-rate minutes: TSS = hours x intensity factor squared x 100,
+    // taking 0.65 for moderate and 0.85 for vigorous minutes.
+    function loadEstimate(info as ActivityMonitor.Info) as Number? {
+        var minutes = info.activeMinutesDay;
+        if (minutes == null) {
+            return null;
+        }
+        return Math.round(minutes.moderate * 0.70 + minutes.vigorous * 1.20).toNumber();
     }
 
     // Today's high and low, chance of rain and wind, e.g.

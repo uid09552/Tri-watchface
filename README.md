@@ -28,8 +28,8 @@ not photos of a watch.*
 - This week's run, bike and swim distance against your goals
 - Seconds and heart rate, shown only while the watch is awake
 - Five designs: Classic, Tri Colour, Three Dials, Race Ring, Data
-- Data design adds high and low, chance of rain, wind, Body Battery, stress,
-  recovery time, VO2max, resting heart rate, intensity minutes and altitude
+- Data design adds high and low, chance of rain, wind, and today's Body
+  Battery, stress, recovery time, estimated TSS, training time and distance
 - Four colours for Classic: amber, Matrix green, retro LCD grey, dark LCD
 - Touch and hold an item to open its app
 
@@ -131,6 +131,8 @@ The face has no network permission and sends nothing anywhere.
 - Developed for and installed only on the Enduro 3.
 - Weekly distances count only activities stored on the watch, from Monday.
   Multisport activities may not be counted.
+- "TSS~" is an estimate from today's moderate and vigorous heart-rate minutes,
+  not the Training Stress Score from power or pace.
 - Garmin reports only total calories. "Active" subtracts a resting estimate
   (Mifflin-St Jeor) based on your watch profile.
 

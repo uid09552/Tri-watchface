@@ -173,20 +173,26 @@ def data_design():
     put(128, 112, "_time", "_bright", ":", "CENTER")
     put(140, 137, "_text", "_bright", "WED 30 DEC | D364", "CENTER")
     stats(*VALUES, base=156)
-    for i, (label, value) in enumerate((("BODY", "78"), ("STRESS", "31"), ("RECOV", "18h"), ("VO2MAX", "54"))):
-        put(62 + i * 52, 173, "_small", "_muted", label, "CENTER")
-        put(62 + i * 52, 189, "_text", "_bright", value, "CENTER")
+    box(40, 162, 200, 1, TRACK)
+    box(40, 200, 200, 1, TRACK)
+    gauges = (("BODY", "78", 28, GREEN), ("STRESS", "31", 11, GREEN), ("RECOV h", "18", 9, ORANGE), ("TSS~", "96", 23, ORANGE))
+    for i, (label, value, width, colour) in enumerate(gauges):
+        x = 62 + i * 52
+        put(x, 180, "_heart", "_bright", value, "CENTER")
+        put(x, 192, "_small", "_muted", label, "CENTER")
+        box(x - 18, 195, 36, 3, TRACK)
+        box(x - 18, 195, width, 3, colour)
     for i, (name, value, goal, part, colour) in enumerate(SPORT_VALUES):
         x = 72 + i * 68
-        put(x, 204, "_small", colour, f"{name} /{goal}", "CENTER")
-        put(x, 221, "_text", "_bright", value, "CENTER")
-        box(x - 24, 225, 48, 4, TRACK)
-        box(x - 24, 225, int(part * 48), 4, colour)
-    put(140, 243, "_small", "_muted", "REST 44 | 210 MIN | 312m", "CENTER")
+        put(x, 213, "_small", colour, f"{name} /{goal}", "CENTER")
+        put(x, 229, "_text", "_bright", value, "CENTER")
+        box(x - 24, 232, 48, 4, TRACK)
+        box(x - 24, 232, int(part * 48), 4, colour)
+    put(140, 249, "_small", "_muted", "TRAIN 1:15 | 8.4 km", "CENTER")
     if "idle" not in sys.argv:
         for x, c in zip((228, 245), "36"):
             put(x, 118, "_seconds", "_muted", c, "CENTER")
-        pulse(264)
+        pulse(268)
 
 
 def pulse(heart):
