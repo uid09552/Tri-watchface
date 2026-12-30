@@ -5,6 +5,7 @@
             <listEntry value="1">@Strings.TriColour</listEntry>
             <listEntry value="2">@Strings.Dials</listEntry>
             <listEntry value="3">@Strings.Ring</listEntry>
+            <listEntry value="4">@Strings.Data</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Colour" title="@Strings.Colour">

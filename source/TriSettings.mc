@@ -37,7 +37,7 @@ class SettingsMenu extends WatchUi.Menu2 {
 
 function choiceNames(key as String) as Array<ResourceId>? {
     if (key.equals("Design")) {
-        return [Rez.Strings.Classic, Rez.Strings.TriColour, Rez.Strings.Dials, Rez.Strings.Ring] as Array<ResourceId>;
+        return [Rez.Strings.Classic, Rez.Strings.TriColour, Rez.Strings.Dials, Rez.Strings.Ring, Rez.Strings.Data] as Array<ResourceId>;
     }
     if (key.equals("Colour")) {
         return [Rez.Strings.Amber, Rez.Strings.Matrix, Rez.Strings.RetroLcd, Rez.Strings.DarkLcd] as Array<ResourceId>;

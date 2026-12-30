@@ -50,6 +50,21 @@ class TriDelegate extends WatchUi.WatchFaceDelegate {
             }
             return x < _view.caloriesX ? Complications.COMPLICATION_TYPE_FLOORS_CLIMBED : Complications.COMPLICATION_TYPE_CALORIES;
         }
+        if (_view.design == 4) {
+            if (y < 200) {
+                if (x < 88) {
+                    return Complications.COMPLICATION_TYPE_BODY_BATTERY;
+                }
+                if (x < 140) {
+                    return Complications.COMPLICATION_TYPE_STRESS;
+                }
+                return x < 192 ? Complications.COMPLICATION_TYPE_RECOVERY_TIME : Complications.COMPLICATION_TYPE_INTENSITY_MINUTES;
+            }
+            if (y < 240) {
+                return x < 106 ? null : (x < 175 ? Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE : Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE);
+            }
+            return y < 254 ? null : Complications.COMPLICATION_TYPE_HEART_RATE;
+        }
         if (y >= (_view.design == 2 ? 242 : 246)) {
             return Complications.COMPLICATION_TYPE_HEART_RATE;
         }
