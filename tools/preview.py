@@ -2,8 +2,8 @@
 """Approximate the watch face at 280 x 280, without the Garmin simulator.
 
 Reads the drawing calls in source/TriView.mc and the real bitmap fonts, and
-fills in sample values. usage: preview.py out.png [theme 0-3] [scale] [idle|partly|widest|short] [design=1-3]
-Designs 1-3 are redrawn here by hand: keep them in step with TriView.mc.
+fills in sample values. usage: preview.py out.png [theme 0-3] [scale] [idle|partly|widest|short] [design=1-4]
+Designs 1-4 are redrawn here by hand: keep them in step with TriView.mc.
 """
 import math
 import pathlib
@@ -144,7 +144,12 @@ BLUE, ORANGE, GREEN, TRACK = 0x00AAFF, 0xFFAA00, 0x55FF00, 0x555555
 VALUES = ("82%", 82, "412", "2", "640") if "short" in sys.argv else ("100%", 100, "24812", "128", "4850")
 
 
+SPORT_VALUES = [("SWIM", "4.2", 6, .70, BLUE), ("BIKE", "196.5", 250, .79, ORANGE), ("RUN", "24.3", 40, .61, GREEN)]
+
+
 def box(x, y, w, h, c):
+    if w <= 0:
+        return
     d.rectangle((x, y, x + w - 1, y + h - 1), fill=rgb(c))
 
 
@@ -154,6 +159,41 @@ def arc(x, y, r, colour, start, sweep, pen):
         for k in range(pen * 2):
             rr = r - pen / 2 + k / 2
             img.putpixel((round(x + rr * math.cos(q)), round(y - rr * math.sin(q))), rgb(colour))
+
+
+def data_design():
+    d.polygon([(87, 26), (92, 17), (97, 26)], fill=rgb(ORANGE))
+    d.polygon([(148, 17), (158, 17), (153, 26)], fill=rgb(0xFF5500))
+    put(100, 26, "_text", "_muted", "07:13", "LEFT")
+    put(161, 26, "_text", "_muted", "21:37", "LEFT")
+    put(140, 44, "_text", "_bright", SAMPLES["drawTop"][2], "CENTER")
+    put(140, 60, "_small", "_muted", "H 12\u00b0 L 4\u00b0 | RAIN 20% | 14 km/h", "CENTER")
+    for x, c in zip((59, 96, 160, 197), "2048"):
+        put(x, 118, "_time", "_bright", c, "CENTER")
+    put(128, 112, "_time", "_bright", ":", "CENTER")
+    put(140, 137, "_text", "_bright", "WED 30 DEC | D364", "CENTER")
+    stats(*VALUES, base=156)
+    for i, (label, value) in enumerate((("BODY", "78"), ("STRESS", "31"), ("RECOV", "18h"), ("VO2MAX", "54"))):
+        put(62 + i * 52, 173, "_small", "_muted", label, "CENTER")
+        put(62 + i * 52, 189, "_text", "_bright", value, "CENTER")
+    for i, (name, value, goal, part, colour) in enumerate(SPORT_VALUES):
+        x = 72 + i * 68
+        put(x, 204, "_small", colour, f"{name} /{goal}", "CENTER")
+        put(x, 221, "_text", "_bright", value, "CENTER")
+        box(x - 24, 225, 48, 4, TRACK)
+        box(x - 24, 225, int(part * 48), 4, colour)
+    put(140, 243, "_small", "_muted", "REST 44 | 210 MIN | 312m", "CENTER")
+    if "idle" not in sys.argv:
+        for x, c in zip((228, 245), "36"):
+            put(x, 118, "_seconds", "_muted", c, "CENTER")
+        pulse(264)
+
+
+def pulse(heart):
+    for cx in (126, 133):
+        d.ellipse((cx - 4, heart - 12, cx + 4, heart - 4), fill=rgb(COL["_red"]))
+    d.polygon([(122, heart - 7), (138, heart - 7), (130, heart + 1)], fill=rgb(COL["_red"]))
+    put(142, heart, "_heart", "_bright", "162", "LEFT")
 
 
 def designed():
@@ -169,8 +209,7 @@ def designed():
     put(128, clock - 7, "_big", "_bright", ":", "CENTER")
     put(140, date, "_text", "_muted" if design == 1 else "_bright", "WED 30 DEC | D364", "CENTER")
     stats(*VALUES, base=base)
-    sports = [("SWIM", "4.2", 6, .70, BLUE), ("BIKE", "196.5", 250, .79, ORANGE), ("RUN", "24.3", 40, .61, GREEN)]
-    for i, (name, value, goal, part, colour) in enumerate(sports):
+    for i, (name, value, goal, part, colour) in enumerate(SPORT_VALUES):
         if design == 1:
             y = 201 + i * 19
             put(52, y, "_text", colour, name, "LEFT")
@@ -198,13 +237,12 @@ def designed():
     if "idle" not in sys.argv:
         for x, c in zip((238, 255), "36"):
             put(x, secs, "_seconds", 0xFF5500 if design == 2 else "_muted", c, "CENTER")
-        for cx in (126, 133):
-            d.ellipse((cx - 4, heart - 12, cx + 4, heart - 4), fill=rgb(COL["_red"]))
-        d.polygon([(122, heart - 7), (138, heart - 7), (130, heart + 1)], fill=rgb(COL["_red"]))
-        put(142, heart, "_heart", "_bright", "162", "LEFT")
+        pulse(heart)
 
 
-if design:
+if design == 4:
+    data_design()
+elif design:
     designed()
 else:
     if "short" in sys.argv:

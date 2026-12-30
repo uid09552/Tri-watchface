@@ -7,11 +7,11 @@ in Monkey C with Connect IQ.
 |:---:|:---:|:---:|:---:|
 | <img src="design/screenshots/amber.png" width="200" alt="Amber style"> | <img src="design/screenshots/matrix.png" width="200" alt="Matrix green style"> | <img src="design/screenshots/lcd-grey.png" width="200" alt="Retro LCD grey style"> | <img src="design/screenshots/lcd-dark.png" width="200" alt="Dark LCD style"> |
 
-Three more designs give each sport its own colour:
+Four more designs give each sport its own colour:
 
-| Tri Colour | Three Dials | Race Ring |
-|:---:|:---:|:---:|
-| <img src="design/screenshots/tri-colour.png" width="200" alt="Tri Colour design"> | <img src="design/screenshots/dials.png" width="200" alt="Three Dials design"> | <img src="design/screenshots/ring.png" width="200" alt="Race Ring design"> |
+| Tri Colour | Three Dials | Race Ring | Data |
+|:---:|:---:|:---:|:---:|
+| <img src="design/screenshots/tri-colour.png" width="200" alt="Tri Colour design"> | <img src="design/screenshots/dials.png" width="200" alt="Three Dials design"> | <img src="design/screenshots/ring.png" width="200" alt="Race Ring design"> | <img src="design/screenshots/data.png" width="200" alt="Data design with health and weather details"> |
 
 While the watch is idle, seconds and heart rate are hidden:
 
@@ -27,7 +27,9 @@ not photos of a watch.*
 - Battery, steps, floors climbed and calories
 - This week's run, bike and swim distance against your goals
 - Seconds and heart rate, shown only while the watch is awake
-- Four designs: Classic, Tri Colour, Three Dials, Race Ring
+- Five designs: Classic, Tri Colour, Three Dials, Race Ring, Data
+- Data design adds high and low, chance of rain, wind, Body Battery, stress,
+  recovery time, VO2max, resting heart rate, intensity minutes and altitude
 - Four colours for Classic: amber, Matrix green, retro LCD grey, dark LCD
 - Touch and hold an item to open its app
 
@@ -38,7 +40,7 @@ installs. Sideloaded builds can only be set on the watch.
 
 | Setting | Choices | Default |
 |---|---|---|
-| Design | Classic, Tri Colour, Three Dials, Race Ring | Classic |
+| Design | Classic, Tri Colour, Three Dials, Race Ring, Data | Classic |
 | Colour (Classic only) | Amber, Matrix green, Retro LCD grey, Dark LCD | Amber |
 | Weekly run / bike / swim goal | 0–999 | 40 / 150 / 6 |
 | Distance unit | Kilometres, Miles | Kilometres |

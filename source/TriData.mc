@@ -53,15 +53,15 @@ module TriData {
         if (!found) {
             // No history at all: use the watch's own totals (none for swims).
             return [
-                nativeMetres(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
-                nativeMetres(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE),
+                complicationValue(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE),
+                complicationValue(Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE),
                 null
             ] as Array<Numeric?>;
         }
         return sums as Array<Numeric?>;
     }
 
-    function nativeMetres(type as Complications.Type) as Numeric? {
+    function complicationValue(type as Complications.Type) as Numeric? {
         try {
             var value = Complications.getComplication(new Complications.Id(type)).value;
             if (value instanceof Float || value instanceof Number) {
@@ -71,6 +71,66 @@ module TriData {
             // This watch does not offer it.
         }
         return null;
+    }
+
+    // For the Data design: [Body Battery, stress, recovery hours, VO2max,
+    // resting heart rate, intensity minutes this week, altitude].
+    function health() as Array<String> {
+        var info = ActivityMonitor.getInfo();
+        var profile = UserProfile.getProfile();
+        var activity = Activity.getActivityInfo();
+        var stress = info has :stressScore ? info.stressScore : null;
+        var minutes = info.activeMinutesWeek;
+        var altitude = activity != null ? activity.altitude : null;
+        var metres = System.getDeviceSettings().elevationUnits == System.UNIT_METRIC;
+        var recovery = info.timeToRecovery;
+        return [
+            number(complicationValue(Complications.COMPLICATION_TYPE_BODY_BATTERY)),
+            number(stress),
+            recovery == null ? "--" : recovery + "h",
+            number(profile.vo2maxRunning),
+            number(profile.restingHeartRate),
+            number(minutes == null ? null : minutes.total),
+            altitude == null ? "--" : (metres ? altitude : altitude * 3.28084).format("%.0f") + (metres ? "m" : "ft")
+        ] as Array<String>;
+    }
+
+    function number(value as Numeric?) as String {
+        return value == null ? "--" : value.format("%.0f");
+    }
+
+    // Today's high and low, chance of rain and wind, e.g.
+    // "H 12° L 4° | RAIN 20% | 14 km/h"; empty without weather.
+    function detail() as String {
+        var now = Weather.getCurrentConditions();
+        if (now == null) {
+            return "";
+        }
+        var settings = System.getDeviceSettings();
+        var parts = [] as Array<String>;
+        var high = now.highTemperature;
+        var low = now.lowTemperature;
+        if (high != null && low != null) {
+            if (settings.temperatureUnits == System.UNIT_STATUTE) {
+                high = high * 1.8 + 32;
+                low = low * 1.8 + 32;
+            }
+            parts.add("H " + high.format("%.0f") + "° L " + low.format("%.0f") + "°");
+        }
+        var rain = now.precipitationChance;
+        if (rain != null) {
+            parts.add("RAIN " + rain + "%");
+        }
+        var wind = now.windSpeed; // metres per second
+        if (wind != null) {
+            var miles = settings.distanceUnits == System.UNIT_STATUTE;
+            parts.add((wind * (miles ? 2.23694 : 3.6)).format("%.0f") + (miles ? " mph" : " km/h"));
+        }
+        var text = "";
+        for (var i = 0; i < parts.size(); i++) {
+            text += (i > 0 ? " | " : "") + parts[i];
+        }
+        return text;
     }
 
     function heartRate() as Number? {
