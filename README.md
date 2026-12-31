@@ -45,6 +45,7 @@ installs. Sideloaded builds can only be set on the watch.
 | Weekly run / bike / swim goal | 0–999 | 40 / 150 / 6 |
 | Distance unit | Kilometres, Miles | Kilometres |
 | Calories | Total, Active (estimate) | Total |
+| Heart rate update | Every 1, 5, 10 or 30 seconds | 5 seconds |
 
 ## Build
 
@@ -110,9 +111,11 @@ awake, everything else is drawn into a buffer and copied each second.
 | Data | Read at most every |
 |---|---|
 | Battery, steps, floors, calories | 1 minute awake, 5 minutes idle |
-| Activity history, weather, sun times | 30 minutes (5 if weather is missing), and after returning to the face |
+| Weather, sun times | 30 minutes (5 if weather is missing), and after returning to the face |
+| Activity history | 6 hours, after returning to the face, and on a new day |
+| Heart rate, awake only | 5 seconds, or 1, 10 or 30 in the settings |
 
-The last row is read only while the watch is idle, because buttons do not respond
+Weather and history are read only while the watch is idle, because buttons do not respond
 while it is being read. After an activity, the new totals appear once the watch
 goes idle.
 

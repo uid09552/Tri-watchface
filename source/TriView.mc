@@ -55,6 +55,10 @@ class TriView extends WatchUi.WatchFace {
     private var _distance as String = "--"; // walked, run and ridden today
     private var _loadedAt as Number = 0;
     private var _loadedDay as Number = 0;
+    private var _historyAt as Number = 0;
+    private var _rate as String = "--"; // heart rate as last read
+    private var _rateAt as Number = 0;
+    private var _rateEvery as Number = 5; // seconds between readings
     private var _drawFirst as Boolean = true;
     private var _cached as Boolean = false; // there are totals to show meanwhile
 
@@ -133,6 +137,9 @@ class TriView extends WatchUi.WatchFace {
         _seconds = WatchUi.loadResource(lcd ? Rez.Fonts.LcdSeconds : Rez.Fonts.Seconds) as WatchUi.FontResource;
         _frameMinute = -1;
         _miles = numberSetting("Units", 0) == 1;
+        var every = numberSetting("HeartRate", 1);
+        _rateEvery = ([1, 5, 10, 30] as Array<Number>)[every >= 0 && every < 4 ? every : 1];
+        _rateAt = 0;
         _activeOnly = numberSetting("Calories", 0) == 1;
         _statsAt = 0;
         _goals = [numberSetting("GoalRun", 40), numberSetting("GoalBike", 150), numberSetting("GoalSwim", 6)] as Array<Number>;
@@ -142,6 +149,7 @@ class TriView extends WatchUi.WatchFace {
     function onShow() as Void {
         if (Time.now().value() - _loadedAt >= 60) {
             _loadedAt = 0;
+            _historyAt = 0;
             _drawFirst = true;
         }
         _frameMinute = -1;
@@ -154,6 +162,7 @@ class TriView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _asleep = false;
+        _rateAt = 0; // show a fresh heart rate on waking
         WatchUi.requestUpdate();
     }
 
@@ -190,8 +199,10 @@ class TriView extends WatchUi.WatchFace {
         return ROWS[design];
     }
 
-    // Activity history and weather are the slow reads: every 30 minutes and on
-    // a new day, or every 5 minutes while weather or sun times are missing.
+    // The slow reads. Weather: every 30 minutes, or every 5 while it or the sun
+    // times are missing. Activity history only changes after an activity, which
+    // brings the face back through onShow, so otherwise every 6 hours is enough.
+    // Both are read again on a new day.
     // The watch ignores buttons while they run, so they wait until it is idle.
     // Only a first start, with nothing saved to show, reads them right away.
     private function refreshData(now as Number) as Void {
@@ -201,7 +212,11 @@ class TriView extends WatchUi.WatchFace {
         var today = Time.today().value();
         var age = now - _loadedAt;
         var missing = _sky[0].equals("--:--") || _sky[2].equals("NO WEATHER");
-        if (age >= 0 && age < (missing ? 300 : 1800) && today == _loadedDay) {
+        var historyAge = now - _historyAt;
+        var newDay = today != _loadedDay;
+        var skyDue = newDay || age < 0 || age >= (missing ? 300 : 1800);
+        var historyDue = newDay || historyAge < 0 || historyAge >= 21600;
+        if (!skyDue && !historyDue) {
             return;
         }
         // Show the face first; read history and weather on the next update.
@@ -210,15 +225,20 @@ class TriView extends WatchUi.WatchFace {
             WatchUi.requestUpdate();
             return;
         }
-        _loadedAt = now;
         _loadedDay = today;
-        _week = TriData.weekMetres();
-        _cached = true;
-        _sky = TriData.sky();
-        _detail = TriData.detail();
-        Application.Storage.setValue("detail", _detail);
-        Application.Storage.setValue("week", _week as Array<Application.Storage.ValueType>);
-        Application.Storage.setValue("sky", _sky as Array<Application.Storage.ValueType>);
+        if (historyDue) {
+            _historyAt = now;
+            _week = TriData.weekMetres();
+            _cached = true;
+            Application.Storage.setValue("week", _week as Array<Application.Storage.ValueType>);
+        }
+        if (skyDue) {
+            _loadedAt = now;
+            _sky = TriData.sky();
+            _detail = TriData.detail();
+            Application.Storage.setValue("sky", _sky as Array<Application.Storage.ValueType>);
+            Application.Storage.setValue("detail", _detail);
+        }
         _frameMinute = -1;
     }
 
@@ -427,13 +447,25 @@ class TriView extends WatchUi.WatchFace {
         put(dc, 198, y, _small, _muted, goal + (_miles ? "mi" : "km"), LEFT);
     }
 
+    // The screen is redrawn every second; the sensor is read less often.
+    private function heartText() as String {
+        var now = Time.now().value();
+        var age = now - _rateAt;
+        if (age < 0 || age >= _rateEvery) {
+            _rateAt = now;
+            var rate = TriData.heartRate();
+            _rate = rate == null ? "--" : rate.toString();
+        }
+        return _rate;
+    }
+
     private function drawHeart(dc as Dc) as Void {
-        var rate = TriData.heartRate();
+        var rate = heartText();
         dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(121, 255, 4);
         dc.fillCircle(129, 255, 4);
         dc.fillPolygon([[117, 257], [133, 257], [125, 266]]);
-        put(dc, 138, 266, _heart, _red, rate == null ? "--" : rate.toString(), LEFT);
+        put(dc, 138, 266, _heart, _red, rate, LEFT);
     }
 
     // ---- Designs 1 to 3 ----
@@ -630,11 +662,11 @@ class TriView extends WatchUi.WatchFace {
         put(dc, secondsX + 17, secondsY, _seconds, colour, s.substring(1, 2) as String, CENTER);
 
         var base = design == DIALS ? 262 : (design == RING ? 260 : 268);
-        var rate = TriData.heartRate();
+        var rate = heartText();
         dc.setColor(_red, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(126, base - 8, 4);
         dc.fillCircle(133, base - 8, 4);
         dc.fillPolygon([[122, base - 7], [138, base - 7], [130, base + 1]]);
-        put(dc, 142, base, _heart, _bright, rate == null ? "--" : rate.toString(), LEFT);
+        put(dc, 142, base, _heart, _bright, rate, LEFT);
     }
 }
