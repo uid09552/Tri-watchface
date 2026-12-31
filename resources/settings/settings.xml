@@ -37,4 +37,12 @@
             <listEntry value="1">@Strings.Active</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.HeartRate" title="@Strings.HeartRate">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Every1</listEntry>
+            <listEntry value="1">@Strings.Every5</listEntry>
+            <listEntry value="2">@Strings.Every10</listEntry>
+            <listEntry value="3">@Strings.Every30</listEntry>
+        </settingConfig>
+    </setting>
 </settings>

@@ -13,13 +13,14 @@ class SettingsMenu extends WatchUi.Menu2 {
         addItem(new MenuItem(Rez.Strings.GoalSwim, null, "GoalSwim", null));
         addItem(new MenuItem(Rez.Strings.Units, null, "Units", null));
         addItem(new MenuItem(Rez.Strings.Calories, null, "Calories", null));
+        addItem(new MenuItem(Rez.Strings.HeartRate, null, "HeartRate", null));
         refresh();
     }
 
     // Show the current value under each entry.
     function refresh() as Void {
         var unit = numberSetting("Units", 0) == 1 ? " mi" : " km";
-        var keys = ["Design", "Colour", "GoalRun", "GoalBike", "GoalSwim", "Units", "Calories"];
+        var keys = ["Design", "Colour", "GoalRun", "GoalBike", "GoalSwim", "Units", "Calories", "HeartRate"];
         for (var i = 0; i < keys.size(); i++) {
             var item = getItem(i);
             if (item != null) {
@@ -44,6 +45,9 @@ function choiceNames(key as String) as Array<ResourceId>? {
     }
     if (key.equals("Units")) {
         return [Rez.Strings.Km, Rez.Strings.Mi] as Array<ResourceId>;
+    }
+    if (key.equals("HeartRate")) {
+        return [Rez.Strings.Every1, Rez.Strings.Every5, Rez.Strings.Every10, Rez.Strings.Every30] as Array<ResourceId>;
     }
     if (key.equals("Calories")) {
         return [Rez.Strings.Total, Rez.Strings.Active] as Array<ResourceId>;

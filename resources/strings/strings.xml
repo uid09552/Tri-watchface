@@ -20,4 +20,9 @@
     <string id="GoalRun">Weekly run goal</string>
     <string id="GoalBike">Weekly bike goal</string>
     <string id="GoalSwim">Weekly swim goal</string>
+    <string id="HeartRate">Heart rate update</string>
+    <string id="Every1">Every second</string>
+    <string id="Every5">Every 5 seconds</string>
+    <string id="Every10">Every 10 seconds</string>
+    <string id="Every30">Every 30 seconds</string>
 </strings>
