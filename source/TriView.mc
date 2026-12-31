@@ -67,6 +67,7 @@ class TriView extends WatchUi.WatchFace {
     private var _useFrame as Boolean = true;
 
     private var _asleep as Boolean = false;
+    private var _updatedAt as Number = 0; // last onUpdate, 0 after a wake or show
 
     // Body numbers, cached: see refreshStats.
     private var _charge as Number = 0;
@@ -146,7 +147,12 @@ class TriView extends WatchUi.WatchFace {
     }
 
     // Coming back from an activity or a menu: reload the weekly totals.
+    // A face that has just appeared is awake, even if it went idle before it
+    // was hidden: the watch does not always call onExitSleep for that.
     function onShow() as Void {
+        _asleep = false;
+        _updatedAt = 0;
+        _rateAt = 0;
         if (Time.now().value() - _loadedAt >= 60) {
             _loadedAt = 0;
             _historyAt = 0;
@@ -163,12 +169,19 @@ class TriView extends WatchUi.WatchFace {
     function onExitSleep() as Void {
         _asleep = false;
         _rateAt = 0; // show a fresh heart rate on waking
+        _updatedAt = 0;
         WatchUi.requestUpdate();
     }
 
     // Once a minute while idle, once a second while awake.
     function onUpdate(dc as Dc) as Void {
         var now = Time.now().value();
+        // Awake means one update a second. A long gap means the watch is idle
+        // after all, so do not leave frozen seconds on screen.
+        if (_updatedAt > 0 && now - _updatedAt >= 30) {
+            _asleep = true;
+        }
+        _updatedAt = now;
         refreshData(now);
         refreshStats(now);
         dc.clearClip();
